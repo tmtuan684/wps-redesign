@@ -1,11 +1,13 @@
 /* VOICE: a colleague's briefing, warm and clear, for a meeting with a learning designer
    IDEA: a course map, the path a student walks from fundamentals to their own project
    PICTURE: a four-stop journey path climbing Bloom's levels, then a mock Canvas week module
-   COLOUR and TYPE: RMIT red #E4002B dominant, deep ink support, white ground; Cinzel titles, IBM Plex Sans body, JetBrains Mono for code bits
+   COLOUR and TYPE: RMIT palette from rmit.edu.vn: navy #000054 dominant, red #E60028 accent, deep red #A2001C, dark navy #01012F, light grey #F7F7F9; Cinzel titles, IBM Plex Sans body, JetBrains Mono for code bits
    LAYOUT: title band, journey picture, session anatomy, Canvas mock, questions for the meeting */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#121214);--ink:light-dark(#1a1a1f,#ecebee);--soft:light-dark(#5b5b66,#a6a5ae);
---red:#E4002B;--redsoft:light-dark(#fdecef,#3a1219);--line:light-dark(#e4e3e8,#2c2c33);
+--navy:#000054;--navy-dk:#01012F;--red-dk:#A2001C;
+--bg:light-dark(#ffffff,#01012F);--ink:light-dark(#1b1b3a,#ededf2);--soft:light-dark(#5B5B7F,#a9a9c8);
+--head:light-dark(#000054,#ffffff);
+--red:#E60028;--redsoft:light-dark(#fdecef,#3a1219);--line:light-dark(#e4e3e8,#2c2c33);
 --panel:light-dark(#f6f5f8,#1b1b20);--ink2:light-dark(#000054,#c9ccff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -13,6 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "IBM Plex Sa
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
 .wrap{max-width:1140px;margin:0 auto}
 h1,h2{font-family:Cinzel,Georgia,serif;line-height:1.08;text-wrap:balance;margin:0 0 14px}
+h2,h3{color:var(--head)}
 h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.2vw,34px)}
 h3{font-size:18px;margin:0 0 6px}
 p{margin:0 0 12px;max-width:68ch}
@@ -48,8 +51,7 @@ code,.mono{font-family:"JetBrains Mono",monospace;font-size:14px}
 .mod{border-top:1px solid var(--line)}
 .mod h4{margin:0;padding:12px 16px;background:var(--redsoft);font-size:15.5px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .mod h4 small{font-weight:400;color:var(--soft)}
-.item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 16px;border-top:1px solid var(--line);font-size:15px}
-.ic{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;background:var(--panel);color:var(--red);font-weight:700;font-size:13px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 16px;border-top:1px solid var(--line);font-size:15px}
 .tag{font-size:12.5px;color:var(--soft);white-space:nowrap}
 .note{font-size:13.5px;color:var(--soft);margin-top:10px}
 .wants{list-style:none;padding:0;margin:0}
@@ -57,12 +59,244 @@ code,.mono{font-family:"JetBrains Mono",monospace;font-size:14px}
 .wants b{display:block}
 .wants span{color:var(--soft);font-size:15.5px}
 /* questions */
-.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 36px;padding:0;margin:0;list-style:none}
-.qs li{border-left:3px solid var(--red);padding:4px 0 4px 14px}
-.qs b{display:block}
-.qs span{color:var(--soft);font-size:15.5px}
+/* weeks 1-3 */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{font:inherit;text-align:left;cursor:pointer;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-weight:600}
+.tabs button span{display:block;font-weight:400;font-size:13.5px;color:var(--soft)}
+.tabs button[aria-selected=true]{border-color:var(--red);box-shadow:inset 0 -3px 0 var(--red)}
+.tabs button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.weekhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:20px;align-items:start;padding:16px 0 20px;border-top:1px solid var(--line)}
+.weekhead .mono{color:var(--red)}
+.topics{font-weight:600;margin:4px 0 0}
+.landing{background:var(--redsoft);border-radius:10px;padding:12px 16px;font-size:15px}
+.landing small{display:block;font-weight:600;color:var(--red);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+.chip{border:1px solid var(--red);color:var(--red);border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.sessions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.sess{border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.sesshead small{color:var(--red);font-weight:600;font-size:13.5px}
+.sesshead h3{font-family:Cinzel,Georgia,serif;font-size:22px}
+.kv{margin-top:14px}
+.kv h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+.kv ul{margin:0;padding-left:18px;font-size:15px}
+.kv ul.acts{list-style:none;padding:0}
+.acts li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--line)}
+.acts li:last-child{border-bottom:0}
+.phase{border-left:3px solid var(--line);padding-left:12px}
+.st{font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;text-align:center;white-space:nowrap}
+.st-learn{background:var(--panel);color:var(--soft)}
+.st-rehearse{background:var(--redsoft);color:var(--red)}
+.st-apply{background:var(--red);color:#fff}
+.st-extend{background:var(--ink2);color:var(--bg)}
+@media(max-width:860px){.weekhead{grid-template-columns:minmax(0,1fr)}.chip{justify-self:start}.sessions{grid-template-columns:minmax(0,1fr)}
+}
 footer{font-size:13.5px;color:var(--soft);border-top:1px solid var(--line)}
 @media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.stops,.qs{grid-template-columns:minmax(0,1fr)}.hours{grid-template-columns:minmax(0,1fr)}
+@media(max-width:600px){.stops{grid-template-columns:minmax(0,1fr)}.hours{grid-template-columns:minmax(0,1fr)}
 .steps li{grid-template-columns:minmax(0,1fr);gap:2px}.fig{min-height:300px}}
 @media(prefers-reduced-motion:no-preference){#path{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.6s ease-out .2s forwards}@keyframes draw{to{stroke-dashoffset:0}}}
+
+/* ---------- Liquid glass layer ----------
+   A soft, colourful backdrop with translucent, blurred panels on top.
+   Panels get a bright top edge (specular highlight) and a faint sheen. */
+:root{
+--glass:light-dark(rgba(255,255,255,.52),rgba(28,28,36,.48));
+--glass-hi:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.16));
+--glass-edge:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.10));
+--glass-shadow:light-dark(rgba(20,20,70,.18),rgba(0,0,0,.5));
+--panel:light-dark(rgba(255,255,255,.45),rgba(255,255,255,.06));
+--redsoft:light-dark(rgba(230,0,40,.09),rgba(230,0,40,.18));
+--line:light-dark(rgba(26,26,31,.10),rgba(255,255,255,.10))}
+body{background:
+ radial-gradient(60vw 50vw at 8% 4%,light-dark(rgba(0,0,84,.22),rgba(60,60,200,.35)),transparent 70%),
+ radial-gradient(55vw 45vw at 95% 22%,light-dark(rgba(230,0,40,.20),rgba(230,0,40,.28)),transparent 70%),
+ radial-gradient(50vw 45vw at 15% 60%,light-dark(rgba(91,91,127,.22),rgba(162,0,28,.30)),transparent 70%),
+ radial-gradient(55vw 50vw at 90% 85%,light-dark(rgba(0,0,84,.18),rgba(0,0,84,.6)),transparent 70%),
+ light-dark(#F7F7F9,#01012F);
+ background-attachment:fixed}
+.alt{background:transparent}
+footer{border-top:0}
+
+/* the shared glass surface */
+.stop,.hours div,.steps,.wants,.cv,.tabs button,.landing,.sess,.fig,.chip,.top .wrap{
+ background:linear-gradient(135deg,var(--glass-hi) 0%,transparent 38%),var(--glass);
+ -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+ border:1px solid var(--glass-edge);
+ box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 light-dark(rgba(255,255,255,.25),rgba(255,255,255,.04)),0 12px 36px -16px var(--glass-shadow)}
+
+/* hero: navy glass card with a red accent edge */
+.top{background:transparent;color:#fff}
+.top .wrap{border-radius:28px;padding:clamp(24px,4vw,48px);
+ background:linear-gradient(135deg,rgba(255,255,255,.18) 0%,transparent 40%),linear-gradient(135deg,rgba(0,0,84,.95),rgba(1,1,47,.88));
+ border-color:rgba(255,255,255,.22);border-left:6px solid var(--red)}
+.top h1{color:#fff}
+.goals li{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+/* cards */
+.stop{border-radius:18px;padding:16px 18px;border-top:3px solid var(--red)}
+.fig{border-radius:24px;padding:12px}
+.hours div{border-radius:16px}
+.steps{border-radius:20px;padding:4px 20px}
+.steps li:last-child,.wants li:last-child{border-bottom:0}
+.wants{border-radius:20px;padding:4px 20px}
+.cv{border-radius:20px}
+.cvbar{background:light-dark(rgba(0,0,84,.82),rgba(30,30,90,.7));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tabs button{border-radius:16px}
+.tabs button[aria-selected=true]{border-color:var(--red);box-shadow:inset 0 -3px 0 var(--red),0 12px 36px -16px var(--glass-shadow)}
+.weekhead{border-top:0}
+.landing{border-radius:16px;background:linear-gradient(135deg,var(--glass-hi) 0%,transparent 40%),light-dark(rgba(255,235,240,.6),rgba(230,0,40,.14))}
+.sess{border-radius:22px}
+.phase{border-left-color:light-dark(rgba(230,0,40,.25),rgba(230,0,40,.4))}
+.chip{border-color:var(--red)}
+
+/* head bar: full-width sticky glass strip. Menu split to both ends, course timeline in the middle */
+html{scroll-behavior:smooth}
+section[id],main{scroll-margin-top:calc(var(--hb,68px) + 12px)}
+.headbar{position:sticky;top:0;z-index:20;
+ background:linear-gradient(180deg,var(--glass-hi),transparent 70%),light-dark(rgba(255,255,255,.76),rgba(1,1,47,.76));
+ -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+ border-top:4px solid var(--red);border-bottom:1px solid var(--glass-edge);box-shadow:0 8px 28px -18px var(--glass-shadow)}
+.hb-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"l t r";align-items:center;gap:14px;padding:8px clamp(12px,2.5vw,32px)}
+.hb-l{grid-area:l;display:flex;align-items:center;gap:6px}
+.hb-r{grid-area:r}
+.headbar .term{grid-area:t}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--head);text-decoration:none;font-size:14.5px;white-space:nowrap}
+.brand b{font-weight:600}
+.mark{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:13px;color:#fff;background:var(--red);border-radius:3px;padding:6px 9px;letter-spacing:.04em;flex:none}
+.headbar ul{display:flex;gap:0;list-style:none;margin:0;padding:0}
+.headbar li{flex:none}
+.headbar nav a{display:block;padding:8px 11px;color:var(--head);text-decoration:none;font-size:14.5px;font-weight:500;white-space:nowrap;box-shadow:inset 0 -2px 0 transparent}
+.headbar nav a:hover{color:var(--red)}
+.headbar nav a.on{color:var(--red);box-shadow:inset 0 -2px 0 var(--red)}
+
+/* course timeline (in the head bar) */
+.term{list-style:none;margin:0;padding:3px;display:grid;grid-template-columns:repeat(12,minmax(34px,1fr));gap:3px;border-radius:10px;
+ background:light-dark(rgba(0,0,84,.05),rgba(255,255,255,.06));border:1px solid var(--glass-edge)}
+.term li{position:relative;border-radius:7px;background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.07));font-size:10.5px;line-height:1.2;color:var(--soft);text-align:center}
+.term li>span[aria-hidden],.term li button{display:block;padding:4px 2px 5px}
+.term li b{display:block;font-size:12px;color:var(--head)}
+.term li span span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.term li.on{background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 60%),var(--red);color:#fff}
+.term li.on b{color:#fff}
+.term li.due::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 1.5px var(--bg)}
+.term li.on.due::after{background:#fff;box-shadow:none}
+.term li button{all:unset;box-sizing:border-box;display:block;width:100%;padding:4px 2px 5px;border-radius:inherit;cursor:pointer}
+.term li button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.term li button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.term li.on:hover{filter:brightness(1.1)}
+.term li.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--navy)}
+/* hover tip with the week's topics and any assessment */
+.term li::before{content:attr(data-tip);position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:260px;
+ padding:7px 10px;border-radius:8px;background:var(--navy);color:#fff;font-size:12.5px;line-height:1.4;text-align:left;white-space:normal;
+ box-shadow:0 10px 24px -12px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+.term li:hover::before,.term li:focus-within::before{opacity:1}
+.term li:first-child::before{left:0;transform:none}.term li:last-child::before{left:auto;right:0;transform:none}
+#week{scroll-margin-top:calc(var(--hb,68px) + 16px)}
+
+/* medium screens: menu on one row, timeline below it */
+@media(max-width:1180px){
+ .hb-in{grid-template-columns:auto 1fr;grid-template-areas:"l r" "t t";row-gap:6px}
+ .hb-r{justify-self:end}}
+/* small screens: menu scrolls sideways, timeline is a swipeable row */
+@media(max-width:640px){
+ .hb-in{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"l r" "t t";column-gap:0;padding:6px 10px}
+ .hb-r{justify-self:stretch;overflow-x:auto;scrollbar-width:none}
+ .headbar nav a{padding:6px 7px;font-size:13.5px}
+ .term{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:52px;overflow-x:auto;scrollbar-width:none}
+ .term li::before{display:none}}
+a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.band.top{padding-top:clamp(20px,3vw,36px)}
+
+/* footer: full-width RMIT navy */
+footer.foot{margin-top:clamp(28px,4vw,64px);color:#c9c9e0;font-size:14.5px;border-top:4px solid var(--red)}
+.f-main{background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 60%),var(--navy);padding:clamp(32px,4vw,52px) max(5vw,16px)}
+.f-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:28px}
+.f-grid p{margin-top:12px;color:#c9c9e0}
+.foot .brand{color:#fff}
+.foot h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#fff}
+.foot ul{list-style:none;margin:0;padding:0}
+.foot li{padding:3px 0}
+.foot a{color:#c9c9e0;text-decoration:none}
+.foot ul a:hover,.f-base a:hover{color:#fff;text-decoration:underline}
+.f-base{background:var(--navy-dk);padding:14px max(5vw,16px);font-size:13.5px}
+.f-base .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:860px){.f-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* browsers without backdrop-filter: make glass more opaque so text stays readable */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ :root{--glass:light-dark(rgba(255,255,255,.88),rgba(28,28,36,.9))}}
+
+/* shown only when the JSON data can't be loaded */
+.loaderr{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;width:min(640px,calc(100% - 32px));padding:16px 20px;border-radius:14px;
+ background:var(--navy);color:#fff;border-left:6px solid var(--red);box-shadow:0 16px 40px -16px rgba(0,0,0,.5);font-size:15px}
+.loaderr code{background:rgba(255,255,255,.14);padding:1px 6px;border-radius:4px}
+
+/* session card: details on the left, Bloom's climb diagram in a sticky right pane */
+.sessions{grid-template-columns:minmax(0,1fr)}
+.sess{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:clamp(18px,3vw,36px);align-items:start;padding:22px 24px}
+.sess-bloom{position:sticky;top:calc(var(--hb,68px) + 14px);padding:16px 16px 14px;border-radius:18px;
+ background:linear-gradient(135deg,var(--glass-hi) 0%,transparent 40%),light-dark(rgba(255,255,255,.55),rgba(255,255,255,.04));
+ border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-hi)}
+.sess-bloom h4{margin:0 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--head)}
+.bhelp{font-size:13px;color:var(--soft);margin:0 0 8px}
+.sess-bloom svg{display:block;width:100%;height:auto;overflow:visible}
+.sess-bloom .dot{transition:transform .15s;transform-box:fill-box;transform-origin:center}
+.sess-bloom .dot.is-hot{transform:scale(1.6)}
+.sess-bloom .hit{cursor:pointer}
+.readout{min-height:2.9em;margin:6px 0 10px;padding:7px 10px;border-radius:10px;background:var(--panel);font-size:13.5px;line-height:1.45;color:var(--ink)}
+.readout b{color:var(--red)}
+.ranges{list-style:none;margin:0;padding:0;font-size:13.5px}
+.ranges li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.ranges b{font-weight:600;color:var(--head)}
+.ranges span{color:var(--soft)}
+.bsum{margin:10px 0 0;font-size:13.5px;color:var(--soft)}
+.bsum b{color:var(--head)}
+/* Bloom's level label on each activity */
+.acts li{grid-template-columns:76px minmax(0,1fr) auto;border-radius:6px;transition:background .15s}
+.acts li.is-hot{background:var(--redsoft)}
+.bl{font-style:normal;font-size:11.5px;color:var(--soft);white-space:nowrap;padding-right:4px}
+.bl.hi{color:var(--red);font-weight:600}
+.sess .sesshead{grid-column:1/-1;margin-bottom:-10px}
+.sess-main>.kv:first-child{margin-top:0}
+.sessions{container-type:inline-size}
+@container (max-width:760px){.sess{grid-template-columns:minmax(0,1fr)}.sess-bloom{position:static}.sess .sesshead{order:-2;margin-bottom:0}.sess-bloom{order:-1}}
+
+
+/* side panes from "What one session looks like" down: compact hero on the left, four steps on the right */
+.with-rails{display:grid;grid-template-columns:210px minmax(0,1fr) 210px;gap:clamp(16px,2vw,32px);max-width:1640px;margin:0 auto;padding:0 clamp(12px,2vw,28px)}
+.with-rails .band{padding-inline:0}
+.rail{position:sticky;top:calc(var(--hb,68px) + 18px);align-self:start;margin-top:clamp(28px,4vw,64px);
+ opacity:0;transform:translateY(-14px);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+.rails-on .rail{opacity:1;transform:none;pointer-events:auto}
+.rail-card{border-radius:18px;padding:16px;font-size:13px;line-height:1.45;
+ background:linear-gradient(135deg,var(--glass-hi) 0%,transparent 40%),var(--glass);
+ -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+ border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-hi),0 12px 36px -16px var(--glass-shadow)}
+.rail-card small{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--red)}
+.rail-card h3{font-family:Cinzel,Georgia,serif;font-size:16px;line-height:1.2;margin:4px 0 10px}
+.rail-card ul,.rail-card ol{list-style:none;margin:0;padding:0}
+.rail-card p{margin:10px 0 8px;color:var(--soft)}
+.rail-card a{color:var(--red);font-weight:600;text-decoration:none}
+.rail-card a:hover{text-decoration:underline}
+/* compact hero: navy card like the full banner */
+.mini-hero{background:linear-gradient(135deg,rgba(255,255,255,.18) 0%,transparent 40%),linear-gradient(160deg,rgba(0,0,84,.95),rgba(1,1,47,.9));
+ border-color:rgba(255,255,255,.2);border-left:4px solid var(--red);color:#fff}
+.mini-hero h3{color:#fff}
+.mini-hero small{color:#ff8a9c}
+.mini-hero li{padding:4px 0 4px 14px;position:relative;border-top:1px solid rgba(255,255,255,.12)}
+.mini-hero li::before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.mini-hero p{color:rgba(255,255,255,.75)}
+.mini-hero a{color:#fff}
+/* compact four steps: a short climbing ladder, Learn at the bottom */
+.mini-steps ol{display:flex;flex-direction:column-reverse;gap:6px;position:relative;padding-left:4px}
+.mini-steps ol::before{content:"";position:absolute;left:12px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--red),light-dark(rgba(230,0,40,.25),rgba(230,0,40,.4)))}
+.mini-steps li{position:relative;display:grid;gap:2px;padding-left:24px}
+.mini-steps li::before{content:"";position:absolute;left:3px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--red);box-sizing:border-box}
+.mini-steps li .st{justify-self:start}
+.mini-steps em{font-style:normal;font-size:11.5px;color:var(--soft)}
+/* no room for side panes: back to a single column */
+@media(max-width:1240px){
+ .with-rails{display:block;max-width:none;padding:0}
+ .with-rails .band{padding-inline:max(5vw,16px)}
+ .rail{display:none}}
+@media(prefers-reduced-motion:reduce){.rail{transition:none;transform:none}}

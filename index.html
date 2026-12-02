@@ -4,13 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Web Programming Studio Redesign</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header class="band top">
+<header class="headbar">
+  <div class="hb-in">
+    <div class="hb-l">
+      <a class="brand" href="#top" title="COSC3060 Web Programming Studio"><span class="mark">WPS</span><span class="sr">COSC3060 Web Programming Studio, back to top</span></a>
+      <nav aria-label="Page sections"><ul>
+        <li><a href="#journey">Journey</a></li>
+        <li><a href="#session">Session</a></li>
+      </ul></nav>
+    </div>
+    <ol class="term" id="term" aria-label="Course timeline, 12 weeks"></ol>
+    <nav class="hb-r" aria-label="More page sections"><ul>
+      <li><a href="#weeks">Weeks 1–3</a></li>
+      <li><a href="#canvas">Canvas</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="band top">
   <div class="wrap">
     <h1>Web Programming Studio: a learning journey, not a race to the project</h1>
     <p>I'd like to redesign COSC3060 and its Canvas shell so students engage, practise and create more in studio mode. The main problem I want to solve: many students lean on AI tools to finish the group project without mastering the fundamentals.</p>
@@ -19,9 +40,9 @@
     </ul>
     <div class="meta">Tuan · RMIT University Vietnam, SGS · ideas for our Canvas meeting, November 2026</div>
   </div>
-</header>
+</section>
 
-<section class="band">
+<section class="band" id="journey">
   <div class="wrap">
     <h2>Every topic walks the same four steps</h2>
     <p>The journey follows Bloom's taxonomy. Every topic reaches at least <b>apply</b>; the higher levels come through the group project. Weekly topics are named by what students can do, such as "Structure a page" or "Build a server", with two topics a week, one per session.</p>
@@ -30,22 +51,31 @@
   </div>
 </section>
 
-<section class="band alt">
+<div class="with-rails" id="rails">
+<aside class="rail rail-l" id="rail-l" aria-label="Proposal summary"></aside>
+<div class="rail-main">
+
+<section class="band alt" id="session">
   <div class="wrap grid2">
     <div>
       <h2>What one session looks like</h2>
       <p>Each 3-hour session follows the same rhythm, so students always know what comes next and can plan their own study around it.</p>
-      <div class="hours">
-        <div><strong>4 h</strong><span>pre-class preparation a week</span></div>
-        <div><strong>6 h</strong><span>in class, two 3-hour sessions</span></div>
-        <div><strong>6 h</strong><span>self-regulated learning after class</span></div>
-      </div>
+      <div class="hours" id="hours"></div>
     </div>
     <ol class="steps" id="steps"></ol>
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="weeks">
+  <div class="wrap">
+    <h2>The first three weeks, mapped</h2>
+    <p>Weeks 1–3 build the HTML and CSS foundations before the Week 4 test. Students practise on a personal site, so they already have the basics when the group project starts in Week 5.</p>
+    <div class="tabs" role="tablist" aria-label="Choose a week" id="tabs"></div>
+    <div id="week" role="tabpanel"></div>
+  </div>
+</section>
+
+<section class="band alt" id="canvas">
   <div class="wrap grid2">
     <div>
       <h2>How I picture it in Canvas</h2>
@@ -57,20 +87,44 @@
         <div class="cvbar"><i></i><i></i><i></i><span>COSC3060 · Modules</span></div>
         <div id="mods"></div>
       </div>
-      <div class="note">Example layout to discuss, not the final topic list. Week 1 Session 1 (semantic HTML) is the pilot I'm building first.</div>
+      <div class="note" id="canvas-note"></div>
     </div>
   </div>
 </section>
 
-<section class="band">
-  <div class="wrap">
-    <h2>What I'd like to work out with you</h2>
-    <ul class="qs" id="qs"></ul>
-  </div>
-</section>
 
-<footer class="band"><div class="wrap">Course format: 11 weeks including the holiday, demo and exam weeks. Teaching materials use RMIT branding.</div></footer>
+</div>
+<aside class="rail rail-r" id="rail-r" aria-label="The four steps"></aside>
+</div>
 
+</main>
+
+<footer class="foot">
+  <div class="f-main"><div class="wrap">
+    <div class="f-grid">
+      <div>
+        <a class="brand" href="#top"><span class="mark">WPS</span><span>COSC3060 <b>Web Programming Studio</b></span></a>
+        <p>A redesign proposal: fundamentals before the project, practice for the AI era, and a clear learning journey in every session.</p>
+      </div>
+      <div>
+        <h4>On this page</h4>
+        <ul>
+          <li><a href="#journey">The four-step journey</a></li>
+          <li><a href="#session">One session</a></li>
+          <li><a href="#weeks">Weeks 1–3</a></li>
+          <li><a href="#canvas">Canvas layout</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Source</h4>
+        <ul id="source"></ul>
+      </div>
+    </div>
+  </div></div>
+  <div class="f-base"><div class="wrap"><span>Tuan · RMIT University Vietnam, SGS</span><a href="#top">Back to top ↑</a></div></div>
+</footer>
+
+<div class="loaderr" id="loaderr" hidden></div>
 <script src="script.js"></script>
 </body>
 </html>
