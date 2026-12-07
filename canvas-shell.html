@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="workbook.css">
+<script src="common.js"></script>
 <style>
 /* The page chrome uses the shared project style (style.css, workbook.css).
    The Canvas mock-ups (.cv-shot) keep Canvas's own look, Lato and greys, in light mode only,
@@ -18,31 +19,34 @@
 /* one column width for the hero and every section (workbook.css widens the hero for its side panes; this page has none) */
 .plan .wrap,.band.top .wrap{max-width:1320px}
 .band.top{padding-inline:max(5vw,16px)}
-.top .kick{font-size:14.5px;opacity:.85;margin-bottom:6px}
+.top .kick{font-size:14.5px;margin-bottom:6px;color:#fac801;opacity:1;font-weight:600}
 .band.top h1{font-size:clamp(28px,3.6vw,42px);line-height:1.12;text-wrap:balance;margin:0 0 10px}
 .band.top p{max-width:80ch}
-.sec-h{margin:0 0 6px;font-size:clamp(24px,3vw,32px)}
+.sec-h{margin:0 0 6px;font-size:clamp(24px,3vw,32px);color:#000054}
 .sec-p{margin:0 0 18px;max-width:80ch;color:var(--soft)}
 
 /* controls: a glass segmented switch and the student view toggle */
 .ctrls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
-.seg{display:inline-flex;padding:4px;gap:4px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-edge);
- -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 var(--glass-hi),0 8px 24px -16px var(--glass-shadow)}
-.seg button{font:inherit;font-size:14.5px;font-weight:500;min-height:40px;padding:6px 16px;border:0;border-radius:999px;background:transparent;color:var(--head);cursor:pointer}
-.seg button:hover{color:var(--red)}
-.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.seg{
+  display:inline-flex;
+  gap:4px;
+  border-radius:999px;
+  border:1px solid #000054;
+  padding:3px
+}
+.seg button{font:inherit;font-size:14.5px;font-weight:500;min-height:40px;padding:6px 16px;border:0;border-radius:999px;background:transparent;cursor:pointer;color:#000054}
 .seg button:focus-visible,.it:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.chk{display:inline-flex;gap:8px;align-items:center;font-size:14.5px;min-height:42px;padding:0 14px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-edge);color:var(--head);cursor:pointer}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:14.5px;min-height:42px;padding:0 14px;border-radius:999px;cursor:pointer;border:1px solid #000054;color:#000054}
 .chk input{width:18px;height:18px;accent-color:var(--red)}
 
 .cols{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:24px;align-items:start}
 .cols.one{grid-template-columns:minmax(0,1fr)}
 .colhead{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin:0 0 8px;display:flex;gap:8px;align-items:center}
-.colhead .pill{background:var(--red);color:#fff;border-radius:999px;padding:1px 9px;font-size:11.5px;letter-spacing:.02em;text-transform:none}
+.colhead .pill{color:#fff;border-radius:999px;padding:1px 9px;font-size:11.5px;letter-spacing:.02em;text-transform:none;background:#e60028}
 
 /* a Canvas screen inside a glass frame */
-.shot{border-radius:18px;padding:6px;background:linear-gradient(135deg,var(--glass-hi) 0%,transparent 38%),var(--glass);border:1px solid var(--glass-edge);
- -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 1px 0 var(--glass-hi),0 12px 36px -16px var(--glass-shadow)}
+.shot{padding:6px;
+border:1px solid var(--glass-edge)}
 .shot-bar{display:flex;align-items:center;gap:6px;padding:4px 8px 8px;font-size:12px;color:var(--soft)}
 .shot-bar i{width:9px;height:9px;border-radius:50%;background:var(--field-line)}
 .shot-bar i:first-child{background:var(--red)}
@@ -78,17 +82,19 @@
 .student .pub,.student .kebab,.student .grip{display:none}
 
 /* detail card for the selected item, and the "what changes" card: shared glass cards */
-.plan-card{margin-top:16px;border-radius:20px;padding:18px 22px;border-top:3px solid var(--red);
- background:linear-gradient(135deg,var(--glass-hi) 0%,transparent 38%),var(--glass);border-left:1px solid var(--glass-edge);border-right:1px solid var(--glass-edge);border-bottom:1px solid var(--glass-edge);
- -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 1px 0 var(--glass-hi),0 12px 36px -16px var(--glass-shadow)}
-.plan-card small{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.plan-card{margin-top:16px;
+padding:18px 22px;
+border-left:1px solid var(--glass-edge);
+border-right:1px solid var(--glass-edge);
+border-bottom:1px solid var(--glass-edge)}
+.plan-card small{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .plan-card h3{margin:2px 0 4px;font-size:20px}
 .plan-card .k{font-size:13.5px;color:var(--soft);margin-bottom:10px}
-.plan-card dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line)}
+.plan-card dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line);border-top-color:#ededf2}
 .plan-card dt{font-weight:600;font-size:14px;color:var(--head)}
 .plan-card dd{margin:0;font-size:14.5px}
 .plan-card code,.notes code{font-family:"JetBrains Mono",monospace;font-size:.86em;background:var(--tint);color:var(--accent);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
-.plan-card .btn{margin-top:12px}
+.plan-card .btn{margin-top:12px;background:#e60028;border-color:#e60028;color:#fff;border-radius:17px}
 .chg{margin:10px 0 0;padding-left:20px}.chg li{margin:6px 0}
 
 /* Canvas homepage */
@@ -155,13 +161,14 @@
 
 /* setting it up: three glass cards */
 .ng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.ng>div{border-radius:20px;padding:18px 20px;border-top:3px solid var(--red);
- background:linear-gradient(135deg,var(--glass-hi) 0%,transparent 38%),var(--glass);border-left:1px solid var(--glass-edge);border-right:1px solid var(--glass-edge);border-bottom:1px solid var(--glass-edge);
- -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 1px 0 var(--glass-hi),0 12px 36px -16px var(--glass-shadow)}
+.ng>div{padding:18px 20px;
+border-left:1px solid var(--glass-edge);
+border-right:1px solid var(--glass-edge);
+border-bottom:1px solid var(--glass-edge)}
 .ng h3{font-size:18px;margin:0 0 8px}
 .ng ol,.ng ul{margin:0;padding-left:20px}
 .ng li{margin:6px 0;font-size:15px}
-.time{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:8px 0 6px;border:1px solid var(--glass-edge)}
+.time{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:8px 0 6px;border:1px solid var(--glass-edge);border-color:#ededf2}
 .time div{height:100%}
 .tl{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft)}
 .tl span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
@@ -194,24 +201,15 @@ body{background:#fff}
 .wb-crumb{color:#5b5b7f}
 /* hero: solid RMIT navy with the red edge, and a yellow kicker as on the site's highlights */
 .band.top .wrap{background:#000054;border:0;border-left:6px solid #e60028;border-radius:12px;box-shadow:0 12px 30px -16px rgba(0,0,84,.45)}
-.top .kick{color:#fac801;opacity:1;font-weight:600}
 .band.top .goals li{background:transparent;border:1px solid rgba(255,255,255,.5);-webkit-backdrop-filter:none;backdrop-filter:none}
 /* alternate bands, like the site's white and cultured-grey sections */
 #homepage{background:#f7f7f9;border-block:1px solid #ededf2}
-.sec-h{color:#000054}
 /* buttons: navy outline pills that fill navy when chosen (site secondary buttons); red for actions */
-.seg{border:1px solid #000054;padding:3px}
-.seg button{color:#000054}
 .seg button:hover{color:#000054;text-decoration:underline}
 .seg button[aria-pressed=true]{background:#000054;color:#fff}
-.chk{border:1px solid #000054;color:#000054}
-.colhead .pill{background:#e60028}
-.plan-card .btn{background:#e60028;border-color:#e60028;color:#fff;border-radius:17px}
 .plan-card .btn:hover{background:#a2001c;border-color:#a2001c;text-decoration:underline}
 .plan-card small{color:#a2001c}
-.plan-card dl{border-top-color:#ededf2}
 .plan-card code,.ng code{background:#ededf2;color:#323253}
-.time{border-color:#ededf2}
 /* footer: RMIT navy */
 footer.foot{border-top:4px solid #e60028}
 .foot .f-base{background:#000054;color:#fff}
@@ -321,7 +319,7 @@ const ICON={
  file:'<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M13.5 6.5l-6 6a2 2 0 0 0 2.8 2.8l6.4-6.4a3.5 3.5 0 0 0-5-5L5.2 10.4a5 5 0 0 0 7.1 7.1l5-5" fill="none" stroke="#0b874b" stroke-width="1.5" stroke-linecap="round"/></svg>',
  html:'<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="#E4002B" stroke-width="1.6"/><path d="M7.5 8l-2 2 2 2M12.5 8l2 2-2 2" fill="none" stroke="#E4002B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  pub:'<svg class="pub" viewBox="0 0 22 22" aria-label="Published"><circle cx="11" cy="11" r="10" fill="#0b874b"/><path d="M6.5 11.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store=makeStore('w1canvas-'); // esc and makeStore come from common.js
 const NOW={title:'Week 1. HTML 1: Structure & Content; Innovation: Project Ideation, Git workflow',items:[
  {k:'page',n:'Week 1 - Overview'},{k:'sub',n:'Session 1'},
  {k:'page',n:'Preparation: HTML Structure & Content',i:1},{k:'page',n:'Class: Course Outline, Team Formation, Basic HTML',i:1},
@@ -339,8 +337,7 @@ const NEW={title:'Week 1. Structure a page · Model a page and collect input',it
  ...sess(1,'Structure a page',{n:'Structure a page with HTML',m:'about 115 min',w:'Readings with MDN links, a request–response simulation, the HTML/CSS/JS layers demo, an element anatomy tool, repeat-after-me editors, exercises with checkers, quizzes, and a "fix six bugs" challenge. Starts with the RMIT Student Life Store preview and a question for class.'},{n:'Structure a page',w:'Opening code quiz, the DevTools demo steps, the 12-card RMIT Store match-up, five lab exercises plus an extension, the RMIT Store product page apply task, the peer checklist with the W3C validator, and the practice-site steps.'},{n:'Rebuild the RMIT Store home page',w:'Task tab: plan, build, checklist, compare with the model solution, reflect. Learning lab tabs: concept review, element reference, six guided exercises, and four apply tasks (personal page, CV, study guide, blog post).'}),
  ...sess(2,'Model a page and collect input',{n:'Model a page and collect input',m:'about 112 min',w:'A store form and its DOM tree, a live tree simulation, "write HTML from a tree", a submit simulation showing GET and POST requests, input types, labels and groups, validation, a quiz, and a feedback-form challenge.'},{n:'Model a page and collect input',w:'Opening code quiz, a DOM demo with the "browser repairs broken HTML" tree, the two-round tree activity, a forms demo editor, five form exercises plus an extension, the RMIT Store "Click and collect" challenge, teach-back prompts, and the contact-form project.'},{n:'Add a membership form, then see its tree',w:'Task tab: the RMIT Store Rewards form, the forms checklist, drawing the DOM tree and comparing it with DevTools. Learning lab tabs: forms reference, DOM tree lab, six guided exercises, and four apply tasks (contact section, job application, event registration, course survey).'})]};
 
-const st={view:'both',student:false,sel:'s1pre',done:{}};
-try{st.done=JSON.parse(localStorage.getItem('w1canvas-done')||'{}')}catch(e){}
+const st={view:'both',student:false,sel:'s1pre',done:store.get('done',{})};
 const row=(it,live)=>{
  if(it.k==='sub')return `<div class="it sub${it.i?' i'+it.i:''}"><span class="grip">⋮⋮</span><span class="tt">${esc(it.n)}</span>${ICON.pub}<span class="kebab">⋮</span></div>`;
  const meta=[];
@@ -361,7 +358,7 @@ const draw=()=>{
  document.getElementById('colNow').hidden=st.view==='new';document.getElementById('colNew').hidden=st.view==='now';
  document.getElementById('cols').classList.toggle('one',st.view!=='both');
 };
-const save=()=>{try{localStorage.setItem('w1canvas-done',JSON.stringify(st.done))}catch(e){}};
+const save=()=>store.set('done',st.done);
 document.getElementById('new').addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(!r)return;st.sel=r.dataset.id;if(st.student&&NEW.items.find(x=>x.id===st.sel)?.req&&e.target.closest('.ring')){st.done[st.sel]=!st.done[st.sel];save()}draw()});
 document.getElementById('new').addEventListener('keydown',e=>{const r=e.target.closest('[data-id]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();st.sel=r.dataset.id;draw();document.querySelector(`[data-id="${st.sel}"]`)?.focus()}});
 document.querySelectorAll('.seg [data-v]').forEach(b=>b.addEventListener('click',()=>{st.view=b.dataset.v;document.querySelectorAll('.seg [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}));
@@ -406,10 +403,9 @@ const HP={
 const drawHP=d=>{const D=HP[d];document.getElementById('hpBody').innerHTML=D.draw();
  document.getElementById('hpNote').innerHTML=`<small>Homepage design · ${D.name}</small><h3>${D.tag}</h3><dl><dt>Good for</dt><dd>${D.good}</dd><dt>Watch out</dt><dd>${D.watch}</dd><dt>In Canvas</dt><dd>${D.build}</dd></dl>`;
  document.querySelectorAll('.hp-seg [data-d]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===d));
- try{localStorage.setItem('w1canvas-hp',d)}catch(e){}};
+ store.set('hp',d)};
 document.querySelectorAll('.hp-seg [data-d]').forEach(b=>b.addEventListener('click',()=>drawHP(b.dataset.d)));
-let hp0='table';try{const v=localStorage.getItem('w1canvas-hp');if(v&&HP[v])hp0=v}catch(e){}
-drawHP(hp0);
+drawHP(HP[store.get('hp')]?store.get('hp'):'table');
 // head bar: mark the section in view
 const secs=[...document.querySelectorAll('main > section[id]')],links=[...document.querySelectorAll('.headbar nav a')];
 const spy=()=>{let on=secs[0];secs.forEach(s=>{if(s.getBoundingClientRect().top<=innerHeight/3)on=s});links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+on.id))};

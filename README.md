@@ -19,20 +19,23 @@ The fonts load from Google Fonts. Without an internet connection, the page falls
 
 ```
 index.html               page structure and the fixed text (intro, section headings)
+canvas-shell.html        the Canvas shell plan for Week 1, with three homepage designs
 style.css                shared styling for every page: RMIT colours, liquid glass
                          panels, head bar, hero card, footer, light and dark mode
-workbook.css             extra styling for the pre-class workbook pages (editors,
-                         quizzes, simulations); load it after style.css
-script.js                loads the data and builds the page from it
-workbook.js              side panes for the workbook pages: the parts menu (left), and the
-                         reminder, support reading and outcome growth (right)
-lab-rails.js             side panes for the post-class labs: the lab path (left), and the
-                         reminder, support reading and outcome growth (right)
-wk01/preclass/           Week 1 pre-class pages, one per session
-wk01/inclass/            Week 1 in-class pages, one per session; the pre-class and in-class
-                         pages link ../../style.css, ../../workbook.css and ../../workbook.js
-wk01/postclass/          Week 1 post-class learning labs, one per session; they link
-                         ../../style.css, ../../workbook.css and ../../lab-rails.js
+workbook.css             extra styling for the week pages (editors, quizzes, simulations,
+                         side panes, learning labs); load it after style.css
+script.js                loads the data and builds the overview page from it
+common.js                helpers every week page shares: escaping, MDN links, the code
+                         checks, live previews and saved progress; load it first
+workbook.js              the workbook engine: builds a pre-class or in-class page, and the
+                         task page inside a lab, from its PAGE object (WB.run(PAGE))
+lab.js                   the lab engine: builds a post-class lab and its side panes from
+                         its LAB object (Lab.run(LAB))
+wk01/preclass/s1.html    Week 1 pre-class pages, one per session (s1, s2)
+wk01/inclass/s1.html     Week 1 in-class pages, one per session; the pre-class and in-class
+                         pages link style.css, workbook.css, common.js and workbook.js
+wk01/postclass/s1.html   Week 1 post-class learning labs, one per session; they link
+                         style.css, workbook.css, common.js and lab.js
 data/
   course.js              course structure: journey stages, session rhythm, hours,
                          assessments, Bloom's levels, the 12-week plan
@@ -90,9 +93,9 @@ The Bloom's levels in Weeks 1–3 are a first draft for review, not part of the 
 
 ## Pre-class workbook pages
 
-Each session's pre-class page (in `wk01/inclass/`) keeps its content in a `PAGE` object at the top of its script. The head bar shows one segment per part, with the part's name above it. A segment fills when its part is marked done, and the part you are reading is outlined. On small screens the names are hidden and the current part is named next to the count. Click a segment to jump to its part.
+Each session's pre-class page (in `wk01/preclass/`) keeps its content in a `PAGE` object, and its script ends with `WB.run(PAGE)`, which builds the page from it in `workbook.js`. The head bar shows one segment per part, with the part's name above it. A segment fills when its part is marked done, and the part you are reading is outlined. On small screens the names are hidden and the current part is named next to the count. Click a segment to jump to its part.
 
-On wide screens (1240px and up) the page also shows two side panes, drawn by `workbook.js`:
+On wide screens (1240px and up) the page also shows two side panes, also drawn by `workbook.js`:
 
 - **Left:** the session outline (the time, number of parts and how to work, taken from the hero), then every part of the page, with the one you are reading marked "you are here", ticks on the parts marked done, and the minutes left.
 - **Right:** a reminder and support reading for the current part, then the learning outcomes in full (taken from the hero), each with a bar that fills as the parts building it are marked done.
@@ -117,11 +120,11 @@ An outcome's bar shows the minutes of the done parts that build it, out of all t
 
 ## Post-class learning labs
 
-Each post-class page (in `wk01/postclass/`) is a tabbed learning lab, set up in a `LAB` object: the post-class task, a README of core concepts, an element reference, a guided playground and "apply" exercises. The lab styles are in the "post-class learning lab" section of `workbook.css`, scoped to `.lab`.
+Each post-class page (in `wk01/postclass/`) is a tabbed learning lab, set up in a `LAB` object and built by `Lab.run(LAB)` in `lab.js`: the post-class task, a README of core concepts, an element reference, a guided playground and "apply" exercises. The lab styles are in the "post-class learning lab" section of `workbook.css`, scoped to `.lab`.
 
-The task tab shows a complete workbook page stored as a string in `LAB.taskHTML` and loaded into a frame. That page links the same stylesheets. To edit it, decode the string, change the page, and encode it again with every `</` written as `<\/`. A plain `</script>` inside the string ends the lab's script early and breaks the whole page.
+The task tab shows a complete workbook page stored as a string in `LAB.taskHTML` and loaded into a frame. That page links the same stylesheets and loads `common.js` and `workbook.js`, and its `PAGE` sets `embed: true`, so it is drawn without its own head bar, panes and footer. To edit it, decode the string, change the page, and encode it again with every `</` written as `<\/`. A plain `</script>` inside the string ends the lab's script early and breaks the whole page.
 
-On wide screens (1240px and up) the lab has the same side panes as the workbook pages, drawn by `lab-rails.js`:
+On wide screens (1240px and up) the lab has the same side panes as the workbook pages, drawn by `lab.js`:
 
 - **Left:** the session outline from the task page, then every lab tab with its progress. The open tab lists its task parts or exercises, with the one you are on and the ones done.
 - **Right:** a reminder and support reading for the open tab, then the task's learning outcomes. Each outcome's bar grows as task parts are marked done and exercises pass.

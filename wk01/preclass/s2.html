@@ -11,33 +11,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../style.css">
 <link rel="stylesheet" href="../../workbook.css">
+<script src="../../common.js"></script>
 <script src="../../workbook.js"></script>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const c=s=>'<code>'+esc(s)+'</code>';
-const H={
-  q:(d,s)=>d.querySelector(s),
-  all:(d,s)=>[...d.querySelectorAll(s)],
-  txt:el=>el?el.textContent.trim():'',
-  headingsInOrder(d){let prev=0;for(const h of d.querySelectorAll('h1,h2,h3,h4,h5,h6')){const l=+h.tagName[1];if(prev&&l>prev+1)return false;prev=l}return prev>0},
-  controls:d=>[...d.querySelectorAll('input:not([type=submit]):not([type=hidden]):not([type=button]):not([type=reset]),select,textarea')],
-  labelled(d,el){if(el.id&&d.querySelector('label[for="'+el.id.replace(/"/g,'')+'"]'))return true;return !!el.closest('label')},
-  sig(el){return el.tagName.toLowerCase()+(el.children.length?'('+[...el.children].map(H.sig).join(',')+')':'')},
-  treeHTML(node,showText){
-    if(node.nodeType===3){const t=node.textContent.trim();return showText&&t?`<li><span class="tx">"${esc(t.length>28?t.slice(0,28)+'…':t)}"</span></li>`:''}
-    if(node.nodeType!==1)return'';
-    let at='';if(node.id)at+=' #'+node.id;if(node.classList&&node.classList.length)at+=' .'+[...node.classList].join('.');
-    for(const a of ['type','name','href','for','method']){if(node.hasAttribute&&node.hasAttribute(a))at+=` ${a}="${node.getAttribute(a)}"`}
-    const kids=[...node.childNodes].map(n=>H.treeHTML(n,showText)).join('');
-    return `<li><span class="tg">${esc(node.tagName.toLowerCase())}</span><span class="at">${esc(at)}</span>${kids?'<ul>'+kids+'</ul>':''}</li>`;
-  }
-};
 
-const MDN='https://developer.mozilla.org/en-US/docs/';
-const EL=MDN+'Web/HTML/Reference/Elements';
 const JOIN=`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -78,7 +58,6 @@ const JOIN=`<!DOCTYPE html>
   </form>
 </body>
 </html>`;
-const tree=(code,root,showText)=>{const d=new DOMParser().parseFromString(code,'text/html');const r=root==='body'?d.body:d.documentElement;return '<ul class="tree">'+H.treeHTML(r,showText)+'</ul>'};
 
 const PAGE={
  key:'cosc3060-w1s2-',
@@ -307,91 +286,7 @@ Gift wrap <input type="checkbox" name="wrap1">
  }
 };
 
-{
-const P=PAGE;
-const store={get(k,d){try{const v=localStorage.getItem(P.key+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(P.key+k,JSON.stringify(v))}catch(e){}}};
-const parse=code=>new DOMParser().parseFromString(code,'text/html');
-const INJECT=`<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a){e.preventDefault()}});document.addEventListener('submit',function(e){e.preventDefault();var f=e.target,q=new URLSearchParams(new FormData(f)).toString(),m=(f.getAttribute('method')||'get').toUpperCase(),u=f.getAttribute('action')||'(this page)';var d=document.getElementById('__sent');if(!d){d=document.createElement('pre');d.id='__sent';d.style.cssText='background:#fff3c4;color:#3d2c00;padding:8px;font:12px monospace;white-space:pre-wrap;border-radius:6px;margin-top:10px';document.body.appendChild(d)}d.textContent=m==='POST'?'Browser would send:\\nPOST '+u+'\\n\\n'+q:'Browser would send:\\nGET '+u+'?'+q})<\/script>`;
-const wrap=code=>(/<html|<body|<!doctype/i.test(code)?code:'<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:10px;line-height:1.5;color:#1b1b3a}</style></head><body>'+code+'</body></html>')+INJECT;
-const setFrame=(f,code)=>{f.srcdoc=wrap(code)};
-let uid=0;const mounts=[];
-const ctx={esc,c,H,store,parse,setFrame,mounts,id:()=>'k'+(uid++)};
-
-const B={
- text:b=>`<div class="prose">${b.html}</div>`,
- tip:b=>`<div class="tip"><b>${b.t||'Tip:'}</b> ${b.html}</div>`,
- code:b=>`${b.label?`<div class="lbl">${b.label}</div>`:''}<pre class="code"><code>${esc(b.code)}</code></pre>`,
- read:b=>`<div class="read"><div class="lbl">Read on MDN${b.mins?` · about ${b.mins} min`:''}</div><ul>${b.items.map(i=>`<li><a href="${i.u}" target="_blank" rel="noopener">${esc(i.t)}</a>${i.note?` <span>— ${i.note}</span>`:''}</li>`).join('')}</ul></div>`,
- example:b=>{const id=ctx.id();mounts.push(()=>setFrame(document.getElementById(id),b.code));
-  return `<div class="ex"><div class="lbl">Example${b.title?': '+b.title:''}</div><div class="split"><pre class="code"><code>${esc(b.code)}</code></pre><iframe id="${id}" title="Example preview" sandbox="allow-scripts allow-forms" style="min-height:${b.h||240}px"></iframe></div>${b.note?`<div class="prose" style="margin-top:8px"><p>${b.note}</p></div>`:''}</div>`},
- preview:b=>{const id=ctx.id();mounts.push(()=>setFrame(document.getElementById(id),b.code));
-  return `<div class="ex"><div class="lbl">${b.title}</div><iframe id="${id}" title="${esc(b.title)}" sandbox="allow-scripts allow-forms" style="min-height:${b.h||420}px"></iframe></div>`},
- note:b=>{const id=ctx.id();mounts.push(()=>{const t=document.getElementById(id),btn=document.getElementById(id+'b');t.value=store.get('note'+b.key,'');t.addEventListener('input',()=>store.set('note'+b.key,t.value));btn.addEventListener('click',()=>{try{navigator.clipboard.writeText(t.value).then(()=>{btn.textContent='Copied'},()=>{btn.textContent='Select and copy the text instead'})}catch(e){btn.textContent='Select and copy the text instead'}})});
-  return `<div class="note"><div class="lbl">${b.label||'Your note'}</div><div class="prose"><p>${b.prompt}</p></div><textarea id="${id}" aria-label="${esc(b.label||'Your note')}" placeholder="${esc(b.ph||'')}"></textarea><div class="bar"><button class="btn" id="${id}b" type="button">Copy my note</button></div></div>`},
- editor:b=>{const id=ctx.id();const kind=b.kind||'exercise';mounts.push(()=>mountEditor(id,b));
-  const sol=b.solution||(kind==='repeat'?b.target:'');
-  return `<div class="ed ${kind}" id="${id}"><div class="edhead"><span class="badge">${{repeat:'Repeat after me',exercise:'Try it',challenge:'Challenge'}[kind]}${b.title?' · '+b.title:''}</span><span class="done" hidden>✓ Done</span></div>
-  <div class="prose">${b.task}</div>
-  ${b.target?`<div class="lbl">Type this yourself (pasting is switched off here)</div><pre class="code"><code>${esc(b.target)}</code></pre><div class="lbl">Your code</div>`:''}
-  <div class="split"><textarea spellcheck="false" autocapitalize="off" aria-label="Code editor" style="min-height:${b.h||240}px">${esc(b.start||'')}</textarea><iframe title="Live preview" sandbox="allow-scripts allow-forms" style="min-height:${b.h||240}px"></iframe></div>
-  <div class="bar"><button class="btn pri" type="button" data-a="check">Check my code</button>${b.hint?'<button class="btn" type="button" data-a="hint">Hint</button>':''}${sol&&kind!=='repeat'?'<button class="btn" type="button" data-a="sol">Show a solution</button>':''}<button class="btn ghost" type="button" data-a="reset">Reset</button></div>
-  <div class="hintbox" hidden>${b.hint||''}</div><ul class="res" aria-live="polite"></ul>
-  ${sol&&kind!=='repeat'?`<pre class="code sol" hidden><code>${esc(sol)}</code></pre>`:''}</div>`},
- quiz:b=>{const id=ctx.id();mounts.push(()=>mountQuiz(id,b));
-  return `<div class="quiz" id="${id}"><div class="edhead"><span class="badge">${b.title||'Quick check'}</span><span class="score" aria-live="polite"></span></div>${b.qs.map((q,i)=>`<fieldset class="qq"><legend>${i+1}. ${q.q}</legend>${q.code?`<pre class="code"><code>${esc(q.code)}</code></pre>`:''}${q.o.map((o,j)=>`<label class="opt"><input type="radio" name="${id}_${i}" value="${j}"><span>${o}</span></label>`).join('')}<p class="fb" hidden></p></fieldset>`).join('')}</div>`},
- sim:b=>P.sims[b.name](b,ctx),
- selfcheck:b=>{const id=ctx.id();mounts.push(()=>{document.querySelectorAll('#'+id+' input').forEach((x,i)=>{x.checked=store.get('sc'+id+i,false);x.addEventListener('change',()=>store.set('sc'+id+i,x.checked))})});
-  return `<div class="selfc" id="${id}"><div class="lbl">Before class, can you…</div>${b.items.map(t=>`<label><input type="checkbox"><span>${t}</span></label>`).join('')}</div>`}
-};
-
-function markDone(r){r.querySelector('.done').hidden=false}
-function mountEditor(id,b){
- const r=document.getElementById(id),ta=r.querySelector('textarea'),fr=r.querySelector('iframe'),res=r.querySelector('.res');
- const saved=store.get('ed'+id,null);if(saved!=null)ta.value=saved;
- let t;const upd=()=>{clearTimeout(t);t=setTimeout(()=>{setFrame(fr,ta.value);store.set('ed'+id,ta.value)},300)};
- ta.addEventListener('input',upd);
- ta.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');upd()}});
- if(b.kind==='repeat'){ta.addEventListener('paste',e=>{e.preventDefault();res.innerHTML='<li class="info">Type it rather than paste. Your fingers learn the syntax.</li>'});ta.addEventListener('drop',e=>e.preventDefault())}
- setFrame(fr,ta.value);if(store.get('done'+id,false))markDone(r);
- r.querySelector('.bar').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;const a=btn.dataset.a;
-  if(a==='check'){const d=parse(ta.value);const out=b.rules.map(x=>{let ok=false;try{ok=!!x.f(d,ta.value)}catch(_){}return{ok,t:x.t}});const all=out.every(o=>o.ok);
-   res.innerHTML=out.map(o=>`<li class="${o.ok?'ok':'no'}">${o.ok?'✓':'✗'} ${esc(o.t)}</li>`).join('')+(all?`<li class="win">${esc(b.win||'All checks passed. Nice work!')}</li>`:'');
-   if(all){store.set('done'+id,true);markDone(r)}}
-  if(a==='hint'){const h=r.querySelector('.hintbox');h.hidden=!h.hidden}
-  if(a==='sol'){const s=r.querySelector('.sol');s.hidden=!s.hidden;btn.textContent=s.hidden?'Show a solution':'Hide the solution'}
-  if(a==='reset'){ta.value=b.start||'';setFrame(fr,ta.value);store.set('ed'+id,null);res.innerHTML=''}
- });
-}
-function mountQuiz(id,b){
- const r=document.getElementById(id),sc=r.querySelector('.score');const first={};
- const show=()=>{const n=Object.keys(first).length;const right=Object.values(first).filter(Boolean).length;sc.textContent=n?`${right} of ${b.qs.length} right on the first try`:''};
- r.querySelectorAll('.qq').forEach((fs,i)=>{const q=b.qs[i],fb=fs.querySelector('.fb');
-  fs.addEventListener('change',e=>{const v=+e.target.value,ok=v===q.a;if(!(i in first))first[i]=ok;
-   fs.querySelectorAll('.opt').forEach((l,j)=>{l.classList.remove('right','wrong');if(j===v)l.classList.add(ok?'right':'wrong')});
-   fb.hidden=false;fb.innerHTML=ok?'<b style="color:var(--ok)">Correct.</b> '+q.why:'<b style="color:var(--no)">Not quite.</b> '+(q.nudge||'Have another look and try again.');show()})});
-}
-
-const total=P.sections.reduce((a,s)=>a+s.mins,0);
-const app=document.getElementById('app');
-app.innerHTML=`<header class="headbar"><div class="hb-in wb-hb">
-<div class="hb-l"><a class="brand" href="../../index.html" title="Back to the course overview"><span class="mark">WPS</span><span class="wb-crumb">${P.kicker.split(' · ').slice(1).join(' · ')}</span><span class="sr">COSC3060 Web Programming Studio, back to the course overview</span></a></div>
-<div class="prog"><ol class="psteps" id="wb-steps" aria-label="Topics on this page and your progress"></ol><span id="wb-now"></span><span class="pt"></span></div></div></header>
-<main id="top"><section class="band top"><div class="wrap"><div class="kick">${P.kicker}</div><h1>${P.title}</h1><p>${P.intro}</p>
-<ul class="goals"><li>About ${total} minutes</li><li>${P.sections.length} short parts</li><li>Work at your own pace; your progress is saved in this browser</li></ul>
-<div class="lbl">By the end of this preparation you can</div><ol class="outcomes">${P.outcomes.map(o=>`<li>${o}</li>`).join('')}</ol></div></section>
-<div class="wb wb-grid"><aside class="wb-rail wb-left" id="wb-left" aria-label="Parts and progress"></aside><div class="wb-main"><nav class="toc" aria-label="Parts">${P.sections.map((s,i)=>`<a href="#${s.id}" data-s="${s.id}">${i+1}. ${s.short||s.title}</a>`).join('')}</nav>
-${P.sections.map((s,i)=>`<section class="sec" id="${s.id}"><div class="sh"><span class="n">${i+1}</span><div><h2>${s.title}</h2><div class="sm">About ${s.mins} min${s.goal?' · '+s.goal:''}</div>${s.lo&&s.lo.length?`<div class="lo-chips" aria-label="Learning outcomes this part builds">${s.lo.map(i=>`<span class="lo-chip" title="${esc(P.outcomes[i].replace(/<[^>]+>/g,''))}">Outcome ${i+1}</span>`).join('')}</div>`:''}</div></div>${s.blocks.map(bl=>B[bl.type](bl)).join('')}<button class="btn secdone" type="button" data-s="${s.id}">Mark this part done</button></section>`).join('')}
-</div><aside class="wb-rail wb-right" id="wb-right" aria-label="Reminders, support reading and learning outcomes"></aside></div></main>
-<footer class="foot"><div class="f-base"><div class="wrap"><span>${P.footer}</span><a href="#top">Back to top ↑</a></div></div></footer>`;
-mounts.forEach(f=>f());
-const prog=()=>{const done=P.sections.filter(s=>store.get('sec'+s.id,false));
- document.querySelector('.pt').textContent=`${done.length} of ${P.sections.length} parts done`;
- P.sections.forEach(s=>{const on=store.get('sec'+s.id,false);document.querySelector(`.toc a[data-s="${s.id}"]`).classList.toggle('done',on);const b=document.querySelector(`.secdone[data-s="${s.id}"]`);b.classList.toggle('on',on);b.textContent=on?'✓ Done — click to undo':'Mark this part done'})};
-document.querySelectorAll('.secdone').forEach(b=>b.addEventListener('click',()=>{store.set('sec'+b.dataset.s,!store.get('sec'+b.dataset.s,false));prog()}));
-prog();
-if(window.WB)WB.init(P,store);
-}
-
+WB.run(PAGE);
 </script>
 </body>
 </html>

@@ -211,7 +211,6 @@ ol.outcomes{padding-left:22px}
 .wb-nav li.is-cur .wb-dot{border-color:var(--red);background:var(--red);color:#fff;box-shadow:0 0 0 3px var(--redsoft)}
 .wb-nav li.is-cur.is-done .wb-dot{background:var(--ok);border-color:var(--red)}
 .wb-nav li.is-cur .wb-t{color:var(--head);font-weight:600}
-.wb-nav li.is-cur em{color:var(--red)}
 
 /* right: reminder and reading */
 .wb-remind p{color:var(--ink)!important}
@@ -381,7 +380,15 @@ pre.rawtxt{white-space:pre-wrap;background:var(--field);color:var(--ink);border:
 .lab .solution .why{color:var(--ink);font-size:15px}
 .lab .pp .treebox{border:0;border-radius:0;max-height:420px}
 .lab .puzzle{margin:0 0 14px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.lab iframe.taskframe{border:0!important;border-radius:0;min-height:0}
+.lab iframe.taskframe{display:block;width:100%;height:900px;border:0!important;border-radius:0;min-height:0;background:transparent}
+/* the task page inside the frame (workbook.js adds .wb-embed): no page background, no outer margins */
+.wb-embed body{background:transparent!important}
+.wb-embed .band.top{padding:0 0 4px}
+.wb-embed .band.top .wrap{max-width:none}
+.wb-embed .wb{padding:0;max-width:none}
+.wb-embed .toc a{border-color:var(--field-line)}
+/* while the lab's side panes show the task's outline, outcomes and parts (lab.js adds .in-rails) */
+.in-rails .band.top .goals,.in-rails .band.top .lbl,.in-rails .band.top ol.outcomes,.in-rails .toc{display:none}
 
 /* ============ Post-class labs: side panes (lab-rails.js) ============
    The same panes as the workbook pages: the lab path on the left, reminders and outcomes on the right. */
