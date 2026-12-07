@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 1 Session 1 · Pre-class</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../workbook.css">
+<script src="../../workbook.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const c=s=>'<code>'+esc(s)+'</code>';
+const H={
+  q:(d,s)=>d.querySelector(s),
+  all:(d,s)=>[...d.querySelectorAll(s)],
+  txt:el=>el?el.textContent.trim():'',
+  headingsInOrder(d){let prev=0;for(const h of d.querySelectorAll('h1,h2,h3,h4,h5,h6')){const l=+h.tagName[1];if(prev&&l>prev+1)return false;prev=l}return prev>0},
+  controls:d=>[...d.querySelectorAll('input:not([type=submit]):not([type=hidden]):not([type=button]):not([type=reset]),select,textarea')],
+  labelled(d,el){if(el.id&&d.querySelector('label[for="'+el.id.replace(/"/g,'')+'"]'))return true;return !!el.closest('label')},
+  sig(el){return el.tagName.toLowerCase()+(el.children.length?'('+[...el.children].map(H.sig).join(',')+')':'')},
+  treeHTML(node,showText){
+    if(node.nodeType===3){const t=node.textContent.trim();return showText&&t?`<li><span class="tx">"${esc(t.length>28?t.slice(0,28)+'…':t)}"</span></li>`:''}
+    if(node.nodeType!==1)return'';
+    let at='';if(node.id)at+=' #'+node.id;if(node.classList&&node.classList.length)at+=' .'+[...node.classList].join('.');
+    for(const a of ['type','name','href','for','method']){if(node.hasAttribute&&node.hasAttribute(a))at+=` ${a}="${node.getAttribute(a)}"`}
+    const kids=[...node.childNodes].map(n=>H.treeHTML(n,showText)).join('');
+    return `<li><span class="tg">${esc(node.tagName.toLowerCase())}</span><span class="at">${esc(at)}</span>${kids?'<ul>'+kids+'</ul>':''}</li>`;
+  }
+};
+
+const MDN='https://developer.mozilla.org/en-US/docs/';
+const EL=MDN+'Web/HTML/Reference/Elements';
+const HOME=`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>RMIT Student Life Store · Wear it. Use it. Rep it.</title>
+  <style>
+    body{margin:0;font-family:Georgia,serif;background:#f7f7f9;color:#1b1b3a}
+    header{background:#000054;color:#fff;padding:18px 24px}
+    header h1{margin:0;font-size:30px}header p{margin:4px 0 0;opacity:.85}
+    nav{background:#e60028;padding:9px 24px}
+    nav a{color:#fff;margin-right:18px;text-decoration:none;font-family:sans-serif}
+    main{display:flex;gap:20px;padding:20px 24px;flex-wrap:wrap}
+    article{flex:2 1 280px}
+    aside{flex:1 1 180px;background:#fff;border:1px solid #e4e3e8;padding:12px 16px;border-radius:8px}
+    footer{padding:12px 24px;font-size:13px;color:#5b5b7f;border-top:1px solid #e4e3e8}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>RMIT Student Life Store</h1>
+    <p>Wear it. Use it. Rep it.</p>
+  </header>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="clothing.html">Clothing</a>
+    <a href="stationery.html">Stationery</a>
+    <a href="gifts.html">Gifts</a>
+  </nav>
+  <main>
+    <article>
+      <h2>Product of the week: the classic hoodie</h2>
+      <p>A <strong>navy</strong> fleece hoodie with the RMIT logo on the chest. Warm, <em>soft</em> and ready for winter on campus.</p>
+      <h3>How to choose your size</h3>
+      <ol>
+        <li>Measure across the chest of a hoodie you like.</li>
+        <li>Compare it with the size guide.</li>
+        <li>Pick one size up for a relaxed fit.</li>
+      </ol>
+      <p><a href="clothing.html">See all clothing</a></p>
+    </article>
+    <aside>
+      <h2>Student and staff offer</h2>
+      <ul>
+        <li>10% off store items</li>
+        <li>No code needed at checkout</li>
+      </ul>
+    </aside>
+  </main>
+  <footer>
+    <p>&copy; 2027 RMIT Student Life Store · City campus, Melbourne</p>
+  </footer>
+</body>
+</html>`;
+
+const SKELETON=`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>RMIT Student Life Store</title>
+  </head>
+  <body>
+    <h1>Welcome to the RMIT Student Life Store</h1>
+  </body>
+</html>`;
+
+const PAGE={
+ key:'cosc3060-w1s1-',
+ kicker:'COSC3060 Web Programming Studio · Week 1 · Session 1 · Pre-class',
+ title:'Structure a page with HTML',
+ intro:'Before class, you will find out what HTML is for, learn its syntax, and write your first pages. In class we will brief these ideas, then practise them together. Read, try every editor, and bring your questions.',
+ outcomes:['Explain what happens between your browser and a server when you open a web page','Describe what HTML, CSS and JavaScript each do','Read and write HTML elements, tags and attributes correctly','Write a complete HTML page with headings, text, lists, links and images','Choose semantic elements such as <code>header</code>, <code>nav</code>, <code>main</code> and <code>footer</code> to structure a page'],
+ footer:'Main reference for this week: <a href="'+EL+'" target="_blank" rel="noopener">MDN HTML elements reference</a>. The RMIT Student Life Store pages in this workbook are simplified teaching examples inspired by store.rmit.edu.au; the products, prices and details are made up.',
+ sections:[
+ {id:'preview',refs:{"cats":["content_sectioning","text_content"],"els":["header","nav","main","article","aside","footer"]},lo:[3, 4],remind:'Don\'t try to build this yet. Just notice the parts: headings, lists, links, and the bars at the top. Write down one question.',support:[{t:'MDN: What is HTML?',u:MDN+'Learn_web_development/Getting_started/Your_first_website/Creating_the_content',note:'a short look at what HTML does'}],short:'Preview',title:'Here is what you will build',mins:5,blocks:[
+  {type:'text',html:'<p>This is the home page of the RMIT Student Life Store, the online shop for RMIT clothing, stationery and gifts. You probably can\'t build it yet, and that\'s fine. By the end of Session 1 and your practice afterwards, you will be able to build every part of it yourself.</p><p>Look at it closely. Which parts are headings? Which are lists? How do you think the browser knows that the red bar is the navigation?</p>'},
+  {type:'preview',title:'Preview: the RMIT Student Life Store home page',code:HOME,h:460},
+  {type:'note',key:'q1',label:'Your question for class',prompt:'Write one thing about this page you\'d like to know how to build. Bring it to class; we will start the session with your questions.',ph:'For example: How do I make the links sit side by side in one bar?'}
+ ]},
+ {id:'web',lo:[0],remind:'The <b>client</b> (your browser) asks; the <b>server</b> answers. They talk in <b>HTTP</b>, and the first file back is almost always HTML.',short:'How the web works',title:'How a web page reaches you',mins:12,goal:'client, server, HTTP',blocks:[
+  {type:'text',html:'<p>Every time you open a page, two computers talk. Your <b>browser</b> is the <b>client</b>: it asks for the page. A <b>server</b> somewhere on the internet answers by sending back files. The very first file is almost always <b>HTML</b>, plain text that describes the page.</p><p>They talk using <b>HTTP</b>, a simple language of requests and responses. Step through the simulation to see one visit from start to finish.</p>'},
+  {type:'sim',name:'web'},
+  {type:'read',mins:6,items:[{t:'How the web works',u:MDN+'Learn_web_development/Getting_started/Web_standards/How_the_web_works',note:'skim it; focus on clients and servers, and on what happens step by step'}]},
+  {type:'quiz',qs:[
+   {q:'In the simulation, which one is the <b>client</b>?',o:['The server that stores the page','Your web browser','The DNS server'],a:1,why:'The client is the program that asks for something. Your browser asks, and the server answers.'},
+   {q:'What does the server send back first when you ask for a web page?',o:['A picture of the page','An HTTP response containing the page\'s HTML','The CSS file only'],a:1,why:'The server sends an HTTP response. Its body is the HTML text, which the browser then reads and draws.'}
+  ]}
+ ]},
+ {id:'langs',refs:{"cats":["document_metadata","scripting"],"els":["style","link","script","button"]},lo:[1],remind:'HTML is <b>structure and meaning</b>, CSS is <b>style</b>, JavaScript is <b>behaviour</b>. The page still works with only HTML.',support:[{t:'What is CSS?',u:MDN+'Learn_web_development/Core/Styling_basics/What_is_CSS',note:'optional; we start CSS in Week 2'},{t:'What is JavaScript?',u:MDN+'Learn_web_development/Core/Scripting/What_is_JavaScript',note:'optional'}],short:'HTML, CSS, JS',title:'Three languages, three jobs',mins:8,goal:'structure, style, behaviour',blocks:[
+  {type:'text',html:'<p>Web pages are built from three languages that work together:</p><ul><li><b>HTML</b> gives the <b>structure and meaning</b>: this is a heading, this is a list, this is a button.</li><li><b>CSS</b> gives the <b>style</b>: colours, fonts, spacing and layout.</li><li><b>JavaScript</b> gives the <b>behaviour</b>: what happens when you click, type or scroll.</li></ul><p>This week is all about HTML. Switch CSS and JavaScript on and off below and watch what changes, and what stays the same.</p>'},
+  {type:'sim',name:'layers'},
+  {type:'tip',t:'Notice:',html:'with CSS and JavaScript both off, the page still has a heading, text and a button. That is HTML doing its job. Everything else is built on top of it.'}
+ ]},
+ {id:'syntax',refs:{"cats":["inline_text_semantics","image_and_multimedia"],"els":["a","img","p","strong","br"],"deep":[["a","attributes","what href and the other link attributes do"],["img","accessibility","why alt matters"]]},lo:[2],remind:'Opening tag, content, closing tag. Attributes live <b>inside the opening tag</b>. Close what you opened last, first. Void elements such as <code>img</code> have no closing tag.',short:'Syntax',title:'The anatomy of an element',mins:12,goal:'tags, attributes, content, nesting',blocks:[
+  {type:'text',html:'<p>HTML is made of <b>elements</b>. Most elements have an <b>opening tag</b>, some <b>content</b> and a <b>closing tag</b>. The opening tag can carry <b>attributes</b>, which give extra information. Point at each part of the examples below.</p>'},
+  {type:'sim',name:'anatomy'},
+  {type:'text',html:'<p>Two more rules to remember:</p><ul><li><b>Nesting:</b> elements can sit inside other elements, but they must close in the reverse order they opened, like boxes inside boxes. <code>&lt;p&gt;&lt;strong&gt;Hi&lt;/strong&gt;&lt;/p&gt;</code> is right; <code>&lt;p&gt;&lt;strong&gt;Hi&lt;/p&gt;&lt;/strong&gt;</code> is wrong.</li><li><b>Void elements</b> such as <code>&lt;img&gt;</code>, <code>&lt;br&gt;</code> and <code>&lt;meta&gt;</code> have no content, so they have no closing tag.</li></ul>'},
+  {type:'read',mins:5,items:[{t:'Basic HTML syntax',u:MDN+'Learn_web_development/Core/Structuring_content/Basic_HTML_syntax',note:'read the sections on elements, nesting, void elements and attributes'}]},
+  {type:'editor',kind:'repeat',title:'your first element',task:'<p>Type the line below into the editor. Watch the preview update as you type.</p>',target:'<p>Welcome to the <strong>RMIT Store</strong>. Wear it, use it, rep it.</p>',h:150,
+   rules:[{t:'There is a <p> paragraph',f:d=>H.q(d,'p')},{t:'A <strong> element sits inside the paragraph',f:d=>H.q(d,'p strong')},{t:'<strong> contains the words "RMIT Store"',f:d=>H.txt(H.q(d,'p strong'))==='RMIT Store'},{t:'Both tags are closed in the right order',f:(d,s)=>/<\/strong>[^<]*<\/p>/i.test(s)}]},
+  {type:'quiz',qs:[
+   {q:'In '+c('<img src="cap.jpg" alt="A navy RMIT cap">')+', what is '+c('alt')+'?',o:['An element','An attribute name','A closing tag','Content'],a:1,why:c('alt')+' is an attribute name, and "A navy RMIT cap" is its value. Attributes always sit inside the opening tag.'},
+   {q:'Which line is nested correctly?',o:[c('<p><em>New</p></em>'),c('<p><em>New</em></p>'),c('<em><p>New</em></p>')],a:1,why:'The element opened last must close first: '+c('<em>')+' opened inside '+c('<p>')+', so '+c('</em>')+' comes before '+c('</p>')+'.'}
+  ]}
+ ]},
+ {id:'skeleton',refs:{"cats":["main_root","document_metadata","sectioning_root"],"els":["html","head","meta","title","body"],"deep":[["html","accessibility","why the lang attribute matters"]]},lo:[2, 3],remind:'Doctype, <code>html lang</code>, <code>head</code> with <code>meta charset</code> and <code>title</code>, then <code>body</code>. Type it until you can write it from memory.',short:'Page skeleton',title:'Every page starts with the same skeleton',mins:12,goal:'doctype, html, head, body',blocks:[
+  {type:'text',html:'<p>A complete HTML document always has the same outline:</p><ul><li><code>&lt;!DOCTYPE html&gt;</code> tells the browser this is a modern HTML page.</li><li><code>&lt;html lang="en"&gt;</code> wraps everything and states the language, which helps screen readers and translators.</li><li><code>&lt;head&gt;</code> holds information <i>about</i> the page that isn\'t shown in it, such as the character set and the title in the browser tab.</li><li><code>&lt;body&gt;</code> holds everything the visitor sees.</li></ul>'},
+  {type:'code',label:'The skeleton',code:SKELETON},
+  {type:'read',mins:4,items:[{t:'What\'s in the head? Web page metadata',u:MDN+'Learn_web_development/Core/Structuring_content/Webpage_metadata',note:'focus on the title, meta charset and the lang attribute'}]},
+  {type:'editor',kind:'repeat',title:'the skeleton',task:'<p>Type the skeleton yourself, line by line. Indent each nested line with two spaces (the Tab key works here). It will feel slow the first time and quick by the third.</p>',target:SKELETON,h:250,
+   rules:[{t:'Starts with <!DOCTYPE html>',f:(d,s)=>/^\s*<!doctype html>/i.test(s)},{t:'<html> has a lang attribute',f:(d,s)=>/<html[^>]*\slang\s*=/i.test(s)},{t:'<meta charset="utf-8"> is in the head',f:d=>H.q(d,'head meta[charset]')},{t:'The page has a <title>',f:d=>d.title.trim().length>0},{t:'There is an <h1> in the body',f:d=>H.q(d,'body h1')},{t:'</body> and </html> are closed',f:(d,s)=>/<\/body>\s*<\/html>\s*$/i.test(s)}]}
+ ]},
+ {id:'text',refs:{"cats":["text_content","inline_text_semantics","image_and_multimedia"],"els":["h1-h6","p","ul","ol","li","strong","em","a","img"],"deep":[["img","accessibility","writing useful alt text"]]},lo:[3],remind:'Choose elements for what the content <b>is</b>: <code>ol</code> when order matters, <code>strong</code> for importance, link text that makes sense alone, and <code>alt</code> on every image.',short:'Text, lists, links',title:'Headings, text, lists, links and images',mins:22,goal:'the everyday elements',blocks:[
+  {type:'text',html:'<p>These elements build almost every page you will ever write. Choose them for what the content <b>is</b>, not how you want it to look.</p><ul><li><b>Headings</b> <code>h1</code> to <code>h6</code> form an outline. Use one <code>h1</code> per page and don\'t skip levels (no <code>h2</code> straight to <code>h4</code>).</li><li><b>Paragraphs</b> <code>p</code> hold ordinary text.</li><li><b>Lists:</b> <code>ul</code> when order doesn\'t matter (a menu), <code>ol</code> when it does (steps). Each item is an <code>li</code>.</li><li><b>Emphasis:</b> <code>strong</code> for importance, <code>em</code> for stress.</li><li><b>Links:</b> <code>&lt;a href="…"&gt;</code> with text that makes sense on its own.</li><li><b>Images:</b> <code>&lt;img src="…" alt="…"&gt;</code>. The <code>alt</code> text describes the image for people who can\'t see it.</li></ul>'},
+  {type:'read',mins:8,items:[
+   {t:'Headings and paragraphs',u:MDN+'Learn_web_development/Core/Structuring_content/Headings_and_paragraphs'},
+   {t:'Lists',u:MDN+'Learn_web_development/Core/Structuring_content/Lists'},
+   {t:'Emphasis and importance',u:MDN+'Learn_web_development/Core/Structuring_content/Emphasis_and_importance'},
+   {t:'Creating links',u:MDN+'Learn_web_development/Core/Structuring_content/Creating_links',note:'read up to "Absolute versus relative URLs"'},
+   {t:'HTML images',u:MDN+'Learn_web_development/Core/Structuring_content/HTML_images',note:'focus on src and alt'}]},
+  {type:'example',title:'all the everyday elements together',h:330,code:`<h1>RMIT Store: Clothing</h1>
+<p>Students and staff get <strong>10% off</strong>.</p>
+
+<h2>Hoodies</h2>
+<ul>
+  <li>Classic hoodie</li>
+  <li>Zip hoodie</li>
+</ul>
+
+<h2>How to order online</h2>
+<ol>
+  <li>Choose an item.</li>
+  <li>Pick a size.</li>
+  <li>Pay at checkout.</li>
+</ol>
+
+<p><a href="gifts.html">Shop graduation gifts</a></p>
+<img src="zip-hoodie.jpg" alt="A grey RMIT zip hoodie on a hanger">`,note:'The image file doesn\'t exist here, so the browser shows its <code>alt</code> text instead. That is exactly what a person using a screen reader hears.'},
+  {type:'editor',title:'the stationery list',task:'<p>Write a level-2 heading <b>Stationery</b>, then an <b>unordered list</b> of at least three items the RMIT Store might sell (for example a notebook, a pen and a lanyard).</p>',start:'<!-- Write your heading and list here -->\n',h:200,
+   hint:'A heading is <code>&lt;h2&gt;Stationery&lt;/h2&gt;</code>. A list is <code>&lt;ul&gt;</code> with one <code>&lt;li&gt;</code> per item, and the <code>&lt;/ul&gt;</code> after the last item.',
+   solution:'<h2>Stationery</h2>\n<ul>\n  <li>A5 notebook</li>\n  <li>RMIT pen</li>\n  <li>Lanyard</li>\n</ul>',
+   rules:[{t:'There is an <h2> that says "Stationery"',f:d=>H.all(d,'h2').some(h=>/^stationery$/i.test(H.txt(h)))},{t:'There is a <ul> list',f:d=>H.q(d,'ul')},{t:'The list has at least three <li> items',f:d=>H.all(d,'ul > li').length>=3},{t:'Every item has some text',f:d=>H.all(d,'li').every(l=>H.txt(l))}]},
+  {type:'editor',title:'sizing steps',task:'<p>The steps for choosing a hoodie size happen in order. Write them as a list where the order matters, with at least three steps. Make the word <b>carefully</b> important with the right element.</p>',start:'<h3>How to choose your hoodie size</h3>\n\n',h:200,
+   hint:'Order matters, so use <code>&lt;ol&gt;</code>. Importance is <code>&lt;strong&gt;</code>, not <code>&lt;b&gt;</code>.',
+   solution:'<h3>How to choose your hoodie size</h3>\n<ol>\n  <li>Lay a hoodie you like flat on a table.</li>\n  <li>Measure <strong>carefully</strong> across the chest.</li>\n  <li>Compare it with the size guide.</li>\n</ol>',
+   rules:[{t:'Uses an ordered list <ol>',f:d=>H.q(d,'ol')},{t:'At least three steps',f:d=>H.all(d,'ol > li').length>=3},{t:'"carefully" is wrapped in <strong>',f:d=>H.all(d,'strong').some(s=>/carefully/i.test(H.txt(s)))}]},
+  {type:'editor',title:'a link and an image',task:'<p>Add a link to <code>clothing.html</code> whose text tells visitors where it goes (not "click here"). Then add an image <code>rmit-cap.jpg</code> with alt text that describes it.</p>',start:'<p>Need something to wear? </p>\n',h:180,
+   hint:'<code>&lt;a href="clothing.html"&gt;See all clothing&lt;/a&gt;</code> and <code>&lt;img src="rmit-cap.jpg" alt="…"&gt;</code>. Remember that img has no closing tag.',
+   solution:'<p>Need something to wear? <a href="clothing.html">See all RMIT clothing</a></p>\n<img src="rmit-cap.jpg" alt="A navy cap with a red RMIT logo">',
+   rules:[{t:'A link points to clothing.html',f:d=>H.q(d,'a[href="clothing.html"]')},{t:'The link text says where it goes (not "click here")',f:d=>{const t=H.txt(H.q(d,'a[href="clothing.html"]')).toLowerCase();return t.length>3&&!/click here|^here$|^link$/.test(t)}},{t:'An image uses rmit-cap.jpg',f:d=>H.q(d,'img[src="rmit-cap.jpg"]')},{t:'The image has meaningful alt text (at least 3 words)',f:d=>(H.q(d,'img')?.getAttribute('alt')||'').trim().split(/\s+/).length>=3}]}
+ ]},
+ {id:'semantic',refs:{"cats":["content_sectioning"],"els":["header","nav","main","article","section","aside","footer","div"]},lo:[4],remind:'<code>header</code>, <code>nav</code>, <code>main</code>, <code>article</code>, <code>aside</code>, <code>footer</code>. One <code>main</code> per page. If a <code>div</code> has a name like "top", it probably wants a semantic element.',short:'Semantic structure',title:'Give the page a meaningful structure',mins:18,goal:'header, nav, main, article, aside, footer',blocks:[
+  {type:'text',html:'<p>A page built only from <code>&lt;div&gt;</code> boxes can look fine, but it tells nobody what each part <i>is</i>. <b>Semantic elements</b> name the parts of a page, so screen readers can jump straight to the navigation, and search engines can find the main content.</p><ul><li><code>header</code>: introductory content, such as the logo and site name</li><li><code>nav</code>: the main navigation links</li><li><code>main</code>: the main content of this page (one per page)</li><li><code>article</code>: a self-contained piece, such as a post or a featured product</li><li><code>aside</code>: related extra content, such as a student offer</li><li><code>footer</code>: closing information, such as the address and copyright</li></ul>'},
+  {type:'read',mins:5,items:[{t:'Structuring documents',u:MDN+'Learn_web_development/Core/Structuring_content/Structuring_documents'},{t:'HTML elements reference: content sectioning',u:EL+'#content_sectioning',note:'browse the list; this reference is your companion all week'}]},
+  {type:'example',title:'"div soup" (left) versus semantic HTML (right)',h:250,code:`<!-- Div soup: looks the same, means nothing -->
+<div class="top">RMIT Student Life Store</div>
+<div class="menu-links">Home · Clothing</div>
+<div class="content">Product of the week…</div>
+<div class="bottom">© 2027</div>
+
+<!-- Semantic: every part says what it is -->
+<header>RMIT Student Life Store</header>
+<nav>Home · Clothing</nav>
+<main>Product of the week…</main>
+<footer>© 2027</footer>`,note:'Both halves look identical in the preview. The difference is invisible to the eye but very visible to screen readers, search engines and the next developer who reads your code.'},
+  {type:'sim',name:'landmarks'},
+  {type:'editor',title:'clean up the div soup',task:'<p>Rewrite this page using semantic elements. Keep the content, but replace each <code>div</code> with the element that says what it is. The featured product is an <code>article</code> inside <code>main</code>.</p>',h:300,
+   start:`<div class="top">
+  <h1>RMIT Student Life Store</h1>
+</div>
+<div class="links">
+  <a href="index.html">Home</a>
+  <a href="clothing.html">Clothing</a>
+</div>
+<div class="content">
+  <div class="product">
+    <h2>Classic hoodie</h2>
+    <p>Navy, warm and soft.</p>
+  </div>
+</div>
+<div class="bottom">
+  <p>City campus, Melbourne</p>
+</div>`,
+   hint:'You need <code>header</code>, <code>nav</code>, <code>main</code> with an <code>article</code> inside it, and <code>footer</code>.',
+   solution:`<header>
+  <h1>RMIT Student Life Store</h1>
+</header>
+<nav>
+  <a href="index.html">Home</a>
+  <a href="clothing.html">Clothing</a>
+</nav>
+<main>
+  <article>
+    <h2>Classic hoodie</h2>
+    <p>Navy, warm and soft.</p>
+  </article>
+</main>
+<footer>
+  <p>City campus, Melbourne</p>
+</footer>`,
+   rules:[{t:'The site name is inside <header>',f:d=>H.q(d,'header h1')},{t:'The links are inside <nav>',f:d=>H.all(d,'nav a').length>=2},{t:'There is one <main>',f:d=>H.all(d,'main').length===1},{t:'The product is an <article> inside <main>',f:d=>H.q(d,'main article h2')},{t:'The address is inside <footer>',f:d=>/Melbourne/.test(H.txt(H.q(d,'footer')))},{t:'No <div> elements are left',f:d=>!H.q(d,'body div')}]}
+ ]},
+ {id:'quiz',refs:{"cats":["main_root","content_sectioning","text_content","inline_text_semantics"]},lo:[0, 1, 2, 3, 4],remind:'Answer from memory first, then check. A wrong first answer is useful: it shows you what to revisit.',short:'Quiz',title:'Check what you remember',mins:12,blocks:[
+  {type:'text',html:'<p>First try MDN\'s two short skill tests, then the quiz below. Aim to answer from memory before looking anything up.</p>'},
+  {type:'read',mins:6,items:[{t:'Test your skills: HTML text basics',u:MDN+'Learn_web_development/Core/Structuring_content/Test_your_skills/HTML_text_basics'},{t:'Test your skills: Links',u:MDN+'Learn_web_development/Core/Structuring_content/Test_your_skills/Links'}]},
+  {type:'quiz',title:'Session 1 quiz',qs:[
+   {q:'What is HTML mainly responsible for?',o:['How the page looks','The structure and meaning of the content','What happens when you click','Storing data on the server'],a:1,why:'HTML says what each piece of content is. CSS styles it and JavaScript adds behaviour.'},
+   {q:'Which of these is a void element (no closing tag)?',o:[c('<p>'),c('<li>'),c('<img>'),c('<nav>')],a:2,why:c('<img>')+' has no content, so it has no closing tag. The same goes for '+c('<br>')+' and '+c('<meta>')+'.'},
+   {q:'Which must come first in an HTML document?',o:[c('<html>'),c('<!DOCTYPE html>'),c('<head>'),c('<title>')],a:1,why:'The doctype comes first and tells the browser to use modern standards mode.'},
+   {q:'Where does the '+c('<title>')+' element go?',o:['In the body, as the main heading','In the head','After the closing html tag'],a:1,why:'The title is information about the page, shown in the browser tab, so it lives in the head.'},
+   {q:'You are listing the steps to return an item to the store. Which element fits best?',o:[c('<ul>'),c('<ol>'),c('<p>'),c('<nav>')],a:1,why:'Steps happen in order, so use an ordered list.'},
+   {q:'Which element should hold the site\'s main navigation links?',o:[c('<header>'),c('<nav>'),c('<aside>'),c('<div class="links">')],a:1,why:c('<nav>')+' marks a block of navigation links, so assistive technology can jump straight to it.'},
+   {q:'A page uses '+c('<h1>')+' and then jumps straight to '+c('<h4>')+'. What is the problem?',o:['Nothing; any order is fine','The outline skips levels, which confuses screen-reader users','h4 is not a real element'],a:1,why:'Headings form an outline. Going h1, h2, h3 keeps it logical. Use CSS if you want a smaller look.'},
+   {q:'Which link text is best?',o:[c('<a href="clothing.html">Click here</a>'),c('<a href="clothing.html">here</a>'),c('<a href="clothing.html">See all RMIT clothing</a>')],a:2,why:'Link text should make sense on its own. Screen-reader users often list all the links on a page.'}
+  ]}
+ ]},
+ {id:'challenge',refs:{"cats":["document_metadata","text_content","inline_text_semantics"],"els":["html","meta","h1-h6","li","strong","img","a"],"deep":[["img","accessibility","alt text"]]},lo:[2, 3],remind:'There are six problems. Read the checker\'s list, then hunt line by line: the html tag, the head, heading levels, list items, nesting, the image and the link.',support:[{t:'The W3C HTML validator',u:'https://validator.w3.org/#validate_by_input',note:'paste your fixed page to double-check it'}],short:'Challenge',title:'Challenge: fix the broken page',mins:12,goal:'debugging',blocks:[
+  {type:'text',html:'<p>A new staff member wrote this page and it has <b>six problems</b>. Some are syntax errors and some are poor choices of element. Find and fix them all. The checker tells you which problems remain, but not where they are.</p>'},
+  {type:'editor',kind:'challenge',title:'six bugs',h:330,
+   start:`<!DOCTYPE html>
+<html>
+<head>
+  <title>RMIT Student Life Store</title>
+</head>
+<body>
+  <h1>RMIT Student Life Store</h1>
+  <h4>Our clothing</h4>
+  <ul>
+    <li>Classic hoodie
+    <li>RMIT tee</li>
+  </ul>
+  <p>Find us on <strong>City campus</p></strong>
+  <img src="store.jpg">
+  <a href="clothing.html">click here</a>
+</body>
+</html>`,
+   hint:'Check the html tag, the head, the heading levels, every li, the nesting of strong and p, the image and the link text.',
+   solution:`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>RMIT Student Life Store</title>
+</head>
+<body>
+  <h1>RMIT Student Life Store</h1>
+  <h2>Our clothing</h2>
+  <ul>
+    <li>Classic hoodie</li>
+    <li>RMIT tee</li>
+  </ul>
+  <p>Find us on <strong>City campus</strong></p>
+  <img src="store.jpg" alt="The front of the RMIT Student Life Store">
+  <a href="clothing.html">See all clothing</a>
+</body>
+</html>`,
+   rules:[{t:'The page states its language',f:(d,s)=>/<html[^>]*\slang\s*=/i.test(s)},{t:'The character set is declared',f:d=>H.q(d,'head meta[charset]')},{t:'Heading levels don\'t skip',f:d=>H.headingsInOrder(d)},{t:'Every list item is closed',f:(d,s)=>(s.match(/<li[\s>]/gi)||[]).length===(s.match(/<\/li>/gi)||[]).length},{t:'Elements close in the right order',f:(d,s)=>!/<\/p>\s*<\/strong>/i.test(s)},{t:'The image has alt text',f:d=>H.all(d,'img').every(i=>(i.getAttribute('alt')||'').trim())},{t:'The link text says where it goes',f:d=>H.all(d,'a').every(a=>!/click here|^here$/i.test(H.txt(a)))}],
+   win:'All fixed. You just did real debugging.'}
+ ]},
+ {id:'wrap',refs:{"cats":["main_root","document_metadata","content_sectioning","text_content","inline_text_semantics","image_and_multimedia"]},lo:[0, 1, 2, 3, 4],remind:'Anything you can\'t tick yet goes into your question for class in Part 1.',short:'Ready?',title:'Ready for class',mins:2,blocks:[
+  {type:'selfcheck',items:['explain what the client and the server each do when you open a page','say what HTML, CSS and JavaScript are each for','name the parts of an element: tags, attributes and content','write the HTML skeleton from memory','choose between ul and ol, strong and em, and write a good link and alt text','structure a page with header, nav, main, article, aside and footer']},
+  {type:'text',html:'<p>Anything you couldn\'t tick? Add it to your question for class in Part 1. In class we will brief these ideas quickly and spend most of the time building.</p>'}
+ ]}
+ ],
+ sims:{
+  web(b,x){const id=x.id();
+   const steps=[
+    {on:['b'],t:'1. You ask for a page',d:'You type <code>https://store.rmit.edu.au/clothing</code> in the address bar and press Enter. Your browser is the <b>client</b>.'},
+    {on:['b','d'],t:'2. Find the server',d:'The browser asks a DNS server where <code>store.rmit.edu.au</code> lives. DNS answers with an IP address, a bit like a phone book.',m:'Where is store.rmit.edu.au?\n→ 203.0.113.25'},
+    {on:['b','s'],t:'3. Send an HTTP request',d:'The browser sends a <b>request</b> to the server at that address.',m:'GET /clothing HTTP/1.1\nHost: store.rmit.edu.au\nAccept: text/html'},
+    {on:['s','b'],t:'4. The server responds',d:'The <b>server</b> finds the page and sends a <b>response</b>: a status line, some headers, then the HTML itself.',m:'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<!DOCTYPE html>\n<html lang="en">\n  <head><title>Clothing</title> …'},
+    {on:['b','s'],t:'5. Ask for the extras',d:'While reading the HTML, the browser finds links to CSS, images and JavaScript, and requests each one.',m:'GET /style.css\nGET /images/classic-hoodie.jpg\nGET /app.js'},
+    {on:['b'],t:'6. Draw the page',d:'The browser builds the page from the HTML, styles it with the CSS and runs the JavaScript. Now you see it.',frame:true},
+    {on:['s','b'],t:'Bonus: when it goes wrong',d:'Ask for a page that doesn\'t exist, and the server replies with a different <b>status code</b>.',m:'GET /old-sale HTTP/1.1\n\nHTTP/1.1 404 Not Found'}];
+   const nm={b:'Browser',d:'DNS',s:'Server'};
+   x.mounts.push(()=>{const r=document.getElementById(id);let i=0;
+    const draw=()=>{const s=steps[i];r.querySelectorAll('.lane').forEach(l=>l.classList.toggle('on',s.on.includes(l.dataset.n)));
+     r.querySelector('.dir').textContent=s.on.length>1?nm[s.on[0]]+'  →  '+nm[s.on[1]]:'';
+     r.querySelector('.panel').innerHTML=`<h4>${s.t}</h4><p style="margin:0 0 8px">${s.d}</p>${s.m?`<pre class="code"><code>${esc(s.m)}</code></pre>`:''}${s.frame?'<iframe title="Rendered page" sandbox="allow-scripts" style="min-height:300px"></iframe>':''}`;
+     if(s.frame)x.setFrame(r.querySelector('.panel iframe'),HOME);
+     r.querySelector('.cnt').textContent=`Step ${i+1} of ${steps.length}`;r.querySelector('[data-a=back]').disabled=i===0;r.querySelector('[data-a=next]').disabled=i===steps.length-1};
+    r.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(a==='next'&&i<steps.length-1)i++;if(a==='back'&&i>0)i--;if(a)draw()});draw()});
+   return `<div class="sim" id="${id}"><div class="lbl">Simulation: one visit to a web page</div><div class="lanes"><div class="lane" data-n="b">Browser<small>the client</small></div><div class="lane" data-n="d">DNS<small>the address book</small></div><div class="lane" data-n="s">Server<small>stores the site</small></div></div><div class="dir"></div><div class="panel"></div><div class="bar"><button class="btn" type="button" data-a="back">Back</button><button class="btn pri" type="button" data-a="next">Next step</button><span class="sm cnt" style="align-self:center"></span></div></div>`},
+  layers(b,x){const id=x.id();
+   const h=`<article class="card">
+  <h3>Classic hoodie</h3>
+  <p>Navy fleece with the RMIT logo.</p>
+  <p>Price: $69.00 AUD</p>
+  <button id="add">Add to cart</button>
+  <p id="count">In your cart: 0</p>
+</article>`;
+   const css=`.card {
+  font-family: sans-serif;
+  max-width: 260px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #000054;
+  color: #ffffff;
+}
+.card h3 { color: #ff8a9c; }
+button {
+  background: #e60028;
+  color: white;
+  border: 0;
+  padding: 8px 14px;
+  border-radius: 20px;
+}`;
+   const js=`let n = 0;
+const btn = document.getElementById('add');
+btn.addEventListener('click', () => {
+  n = n + 1;
+  document.getElementById('count')
+    .textContent = 'In your cart: ' + n;
+});`;
+   x.mounts.push(()=>{const r=document.getElementById(id),f=r.querySelector('iframe'),cc=r.querySelector('#'+id+'c'),jj=r.querySelector('#'+id+'j');
+    const draw=()=>{x.setFrame(f,h+(cc.checked?'<style>'+css+'</style>':'')+(jj.checked?'<script>'+js+'<\/script>':''));r.querySelector('.pc').classList.toggle('off',!cc.checked);r.querySelector('.pj').classList.toggle('off',!jj.checked)};
+    cc.addEventListener('change',draw);jj.addEventListener('change',draw);draw()});
+   return `<div class="sim" id="${id}"><div class="lbl">Simulation: switch the layers on and off</div><div class="toggles"><label><input type="checkbox" checked disabled> HTML (always on)</label><label><input type="checkbox" id="${id}c"> CSS</label><label><input type="checkbox" id="${id}j"> JavaScript</label></div>
+   <div class="tri"><div><div class="cap">HTML · structure</div><pre class="code"><code>${esc(h)}</code></pre></div><div class="pc"><div class="cap">CSS · style</div><pre class="code"><code>${esc(css)}</code></pre></div><div class="pj"><div class="cap">JavaScript · behaviour</div><pre class="code"><code>${esc(js)}</code></pre></div></div>
+   <iframe title="Layers preview" sandbox="allow-scripts" style="min-height:250px"></iframe><p class="sm">Try clicking "Add to cart" with JavaScript off, then on.</p></div>`},
+  anatomy(b,x){const id=x.id();
+   const info={ot:'<b>Opening tag.</b> Starts the element. The name right after <code>&lt;</code> says which element it is: <code>a</code> means anchor, a link.',an:'<b>Attribute name.</b> Extra information about the element, written inside the opening tag. <code>href</code> says where the link goes.',av:'<b>Attribute value.</b> Written after <code>=</code>, inside quotes.',ct:'<b>Content.</b> What the visitor sees. For a link, this is the clickable text.',cl:'<b>Closing tag.</b> Same name with a slash: <code>&lt;/a&gt;</code>. It ends the element.',vo:'<b>Void element.</b> <code>img</code> has no content, so it has no closing tag. Everything it needs is in its attributes.',an2:'<b>Attributes.</b> <code>src</code> is the image file; <code>alt</code> is the text alternative read aloud by screen readers.',all:'<b>Element.</b> The opening tag, the content and the closing tag together make one element.'};
+   const ex=[[['<a','ot'],[' ',''],['href','an'],['=','av'],['"clothing.html"','av'],['>','ot'],['See all clothing','ct'],['</a>','cl']],[['<img','vo'],[' ',''],['src="classic-hoodie.jpg"','an2'],[' ',''],['alt="A navy RMIT hoodie"','an2'],['>','vo']]];
+   x.mounts.push(()=>{const r=document.getElementById(id),out=r.querySelector('.anat-ex');
+    const pick=k=>{r.querySelectorAll('.anat span').forEach(s=>s.classList.toggle('hl',k==='all'?s.closest('.anat').dataset.i==='0':s.dataset.k===k));out.innerHTML=info[k]};
+    r.querySelectorAll('.anat span[data-k]').forEach(s=>{s.addEventListener('mouseenter',()=>pick(s.dataset.k));s.addEventListener('click',()=>pick(s.dataset.k));s.addEventListener('focus',()=>pick(s.dataset.k))});
+    r.querySelector('[data-a=all]').addEventListener('click',()=>pick('all'))});
+   return `<div class="sim" id="${id}"><div class="lbl">Point at or tap each coloured part</div>${ex.map((e,i)=>`<div class="anat" data-i="${i}">${e.map(([t,k])=>k?`<span data-k="${k}" tabindex="0">${esc(t)}</span>`:esc(t)).join('')}</div>`).join('')}<div class="panel anat-ex">Start with the <code>&lt;a</code> at the beginning of the first line.</div><div class="bar"><button class="btn" type="button" data-a="all">Show the whole element</button></div></div>`},
+  landmarks(b,x){const id=x.id();
+   const opts=['header','nav','main','article','aside','footer'];
+   const blocks={h:['RMIT Student Life Store name and the tagline "Wear it. Use it. Rep it."','header'],n:['Home · Clothing · Stationery · Gifts','nav'],m:['The box that holds the product of the week and the student offer','main'],a:['Product of the week: the classic hoodie, with how to choose your size','article'],s:['Student and staff offer','aside'],f:['© 2027 RMIT Student Life Store · City campus, Melbourne','footer']};
+   const sel=k=>`<div class="blk" data-k="${k}"><span class="t">${blocks[k][0]}</span><select aria-label="Element for: ${esc(blocks[k][0])}"><option value="">Choose…</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select></div>`;
+   x.mounts.push(()=>{const r=document.getElementById(id);r.querySelector('[data-a=check]').addEventListener('click',()=>{let n=0;r.querySelectorAll('.blk').forEach(b=>{const ok=b.querySelector('select').value===blocks[b.dataset.k][1];if(ok)n++;b.classList.toggle('ok',ok);b.classList.toggle('no',!ok)});r.querySelector('.out').textContent=n===6?'All six right. This is exactly the structure of the preview page in Part 1.':`${n} of 6 right. Change the red ones and check again.`})});
+   return `<div class="sim" id="${id}"><div class="lbl">Activity: label the RMIT Store home page</div><div class="prose"><p>This is the wireframe of the preview page. Choose the semantic element for each part.</p></div><div class="wire">${sel('h')}${sel('n')}<div class="mainbox">${sel('m')}<div class="mainrow">${sel('a')}${sel('s')}</div></div>${sel('f')}</div><div class="bar"><button class="btn pri" type="button" data-a="check">Check my labels</button></div><p class="out sm" aria-live="polite"></p></div>`}
+ }
+};
+
+{
+const P=PAGE;
+const store={get(k,d){try{const v=localStorage.getItem(P.key+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(P.key+k,JSON.stringify(v))}catch(e){}}};
+const parse=code=>new DOMParser().parseFromString(code,'text/html');
+const INJECT=`<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a){e.preventDefault()}});document.addEventListener('submit',function(e){e.preventDefault();var f=e.target,q=new URLSearchParams(new FormData(f)).toString(),m=(f.getAttribute('method')||'get').toUpperCase(),u=f.getAttribute('action')||'(this page)';var d=document.getElementById('__sent');if(!d){d=document.createElement('pre');d.id='__sent';d.style.cssText='background:#fff3c4;color:#3d2c00;padding:8px;font:12px monospace;white-space:pre-wrap;border-radius:6px;margin-top:10px';document.body.appendChild(d)}d.textContent=m==='POST'?'Browser would send:\\nPOST '+u+'\\n\\n'+q:'Browser would send:\\nGET '+u+'?'+q})<\/script>`;
+const wrap=code=>(/<html|<body|<!doctype/i.test(code)?code:'<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:10px;line-height:1.5;color:#1b1b3a}</style></head><body>'+code+'</body></html>')+INJECT;
+const setFrame=(f,code)=>{f.srcdoc=wrap(code)};
+let uid=0;const mounts=[];
+const ctx={esc,c,H,store,parse,setFrame,mounts,id:()=>'k'+(uid++)};
+
+const B={
+ text:b=>`<div class="prose">${b.html}</div>`,
+ tip:b=>`<div class="tip"><b>${b.t||'Tip:'}</b> ${b.html}</div>`,
+ code:b=>`${b.label?`<div class="lbl">${b.label}</div>`:''}<pre class="code"><code>${esc(b.code)}</code></pre>`,
+ read:b=>`<div class="read"><div class="lbl">Read on MDN${b.mins?` · about ${b.mins} min`:''}</div><ul>${b.items.map(i=>`<li><a href="${i.u}" target="_blank" rel="noopener">${esc(i.t)}</a>${i.note?` <span>— ${i.note}</span>`:''}</li>`).join('')}</ul></div>`,
+ example:b=>{const id=ctx.id();mounts.push(()=>setFrame(document.getElementById(id),b.code));
+  return `<div class="ex"><div class="lbl">Example${b.title?': '+b.title:''}</div><div class="split"><pre class="code"><code>${esc(b.code)}</code></pre><iframe id="${id}" title="Example preview" sandbox="allow-scripts allow-forms" style="min-height:${b.h||240}px"></iframe></div>${b.note?`<div class="prose" style="margin-top:8px"><p>${b.note}</p></div>`:''}</div>`},
+ preview:b=>{const id=ctx.id();mounts.push(()=>setFrame(document.getElementById(id),b.code));
+  return `<div class="ex"><div class="lbl">${b.title}</div><iframe id="${id}" title="${esc(b.title)}" sandbox="allow-scripts allow-forms" style="min-height:${b.h||420}px"></iframe></div>`},
+ note:b=>{const id=ctx.id();mounts.push(()=>{const t=document.getElementById(id),btn=document.getElementById(id+'b');t.value=store.get('note'+b.key,'');t.addEventListener('input',()=>store.set('note'+b.key,t.value));btn.addEventListener('click',()=>{try{navigator.clipboard.writeText(t.value).then(()=>{btn.textContent='Copied'},()=>{btn.textContent='Select and copy the text instead'})}catch(e){btn.textContent='Select and copy the text instead'}})});
+  return `<div class="note"><div class="lbl">${b.label||'Your note'}</div><div class="prose"><p>${b.prompt}</p></div><textarea id="${id}" aria-label="${esc(b.label||'Your note')}" placeholder="${esc(b.ph||'')}"></textarea><div class="bar"><button class="btn" id="${id}b" type="button">Copy my note</button></div></div>`},
+ editor:b=>{const id=ctx.id();const kind=b.kind||'exercise';mounts.push(()=>mountEditor(id,b));
+  const sol=b.solution||(kind==='repeat'?b.target:'');
+  return `<div class="ed ${kind}" id="${id}"><div class="edhead"><span class="badge">${{repeat:'Repeat after me',exercise:'Try it',challenge:'Challenge'}[kind]}${b.title?' · '+b.title:''}</span><span class="done" hidden>✓ Done</span></div>
+  <div class="prose">${b.task}</div>
+  ${b.target?`<div class="lbl">Type this yourself (pasting is switched off here)</div><pre class="code"><code>${esc(b.target)}</code></pre><div class="lbl">Your code</div>`:''}
+  <div class="split"><textarea spellcheck="false" autocapitalize="off" aria-label="Code editor" style="min-height:${b.h||240}px">${esc(b.start||'')}</textarea><iframe title="Live preview" sandbox="allow-scripts allow-forms" style="min-height:${b.h||240}px"></iframe></div>
+  <div class="bar"><button class="btn pri" type="button" data-a="check">Check my code</button>${b.hint?'<button class="btn" type="button" data-a="hint">Hint</button>':''}${sol&&kind!=='repeat'?'<button class="btn" type="button" data-a="sol">Show a solution</button>':''}<button class="btn ghost" type="button" data-a="reset">Reset</button></div>
+  <div class="hintbox" hidden>${b.hint||''}</div><ul class="res" aria-live="polite"></ul>
+  ${sol&&kind!=='repeat'?`<pre class="code sol" hidden><code>${esc(sol)}</code></pre>`:''}</div>`},
+ quiz:b=>{const id=ctx.id();mounts.push(()=>mountQuiz(id,b));
+  return `<div class="quiz" id="${id}"><div class="edhead"><span class="badge">${b.title||'Quick check'}</span><span class="score" aria-live="polite"></span></div>${b.qs.map((q,i)=>`<fieldset class="qq"><legend>${i+1}. ${q.q}</legend>${q.code?`<pre class="code"><code>${esc(q.code)}</code></pre>`:''}${q.o.map((o,j)=>`<label class="opt"><input type="radio" name="${id}_${i}" value="${j}"><span>${o}</span></label>`).join('')}<p class="fb" hidden></p></fieldset>`).join('')}</div>`},
+ sim:b=>P.sims[b.name](b,ctx),
+ selfcheck:b=>{const id=ctx.id();mounts.push(()=>{document.querySelectorAll('#'+id+' input').forEach((x,i)=>{x.checked=store.get('sc'+id+i,false);x.addEventListener('change',()=>store.set('sc'+id+i,x.checked))})});
+  return `<div class="selfc" id="${id}"><div class="lbl">Before class, can you…</div>${b.items.map(t=>`<label><input type="checkbox"><span>${t}</span></label>`).join('')}</div>`}
+};
+
+function markDone(r){r.querySelector('.done').hidden=false}
+function mountEditor(id,b){
+ const r=document.getElementById(id),ta=r.querySelector('textarea'),fr=r.querySelector('iframe'),res=r.querySelector('.res');
+ const saved=store.get('ed'+id,null);if(saved!=null)ta.value=saved;
+ let t;const upd=()=>{clearTimeout(t);t=setTimeout(()=>{setFrame(fr,ta.value);store.set('ed'+id,ta.value)},300)};
+ ta.addEventListener('input',upd);
+ ta.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');upd()}});
+ if(b.kind==='repeat'){ta.addEventListener('paste',e=>{e.preventDefault();res.innerHTML='<li class="info">Type it rather than paste. Your fingers learn the syntax.</li>'});ta.addEventListener('drop',e=>e.preventDefault())}
+ setFrame(fr,ta.value);if(store.get('done'+id,false))markDone(r);
+ r.querySelector('.bar').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;const a=btn.dataset.a;
+  if(a==='check'){const d=parse(ta.value);const out=b.rules.map(x=>{let ok=false;try{ok=!!x.f(d,ta.value)}catch(_){}return{ok,t:x.t}});const all=out.every(o=>o.ok);
+   res.innerHTML=out.map(o=>`<li class="${o.ok?'ok':'no'}">${o.ok?'✓':'✗'} ${esc(o.t)}</li>`).join('')+(all?`<li class="win">${esc(b.win||'All checks passed. Nice work!')}</li>`:'');
+   if(all){store.set('done'+id,true);markDone(r)}}
+  if(a==='hint'){const h=r.querySelector('.hintbox');h.hidden=!h.hidden}
+  if(a==='sol'){const s=r.querySelector('.sol');s.hidden=!s.hidden;btn.textContent=s.hidden?'Show a solution':'Hide the solution'}
+  if(a==='reset'){ta.value=b.start||'';setFrame(fr,ta.value);store.set('ed'+id,null);res.innerHTML=''}
+ });
+}
+function mountQuiz(id,b){
+ const r=document.getElementById(id),sc=r.querySelector('.score');const first={};
+ const show=()=>{const n=Object.keys(first).length;const right=Object.values(first).filter(Boolean).length;sc.textContent=n?`${right} of ${b.qs.length} right on the first try`:''};
+ r.querySelectorAll('.qq').forEach((fs,i)=>{const q=b.qs[i],fb=fs.querySelector('.fb');
+  fs.addEventListener('change',e=>{const v=+e.target.value,ok=v===q.a;if(!(i in first))first[i]=ok;
+   fs.querySelectorAll('.opt').forEach((l,j)=>{l.classList.remove('right','wrong');if(j===v)l.classList.add(ok?'right':'wrong')});
+   fb.hidden=false;fb.innerHTML=ok?'<b style="color:var(--ok)">Correct.</b> '+q.why:'<b style="color:var(--no)">Not quite.</b> '+(q.nudge||'Have another look and try again.');show()})});
+}
+
+const total=P.sections.reduce((a,s)=>a+s.mins,0);
+const app=document.getElementById('app');
+app.innerHTML=`<header class="headbar"><div class="hb-in wb-hb">
+<div class="hb-l"><a class="brand" href="../../index.html" title="Back to the course overview"><span class="mark">WPS</span><span class="wb-crumb">${P.kicker.split(' · ').slice(1).join(' · ')}</span><span class="sr">COSC3060 Web Programming Studio, back to the course overview</span></a></div>
+<div class="prog"><ol class="psteps" id="wb-steps" aria-label="Topics on this page and your progress"></ol><span id="wb-now"></span><span class="pt"></span></div></div></header>
+<main id="top"><section class="band top"><div class="wrap"><div class="kick">${P.kicker}</div><h1>${P.title}</h1><p>${P.intro}</p>
+<ul class="goals"><li>About ${total} minutes</li><li>${P.sections.length} short parts</li><li>Work at your own pace; your progress is saved in this browser</li></ul>
+<div class="lbl">By the end of this preparation you can</div><ol class="outcomes">${P.outcomes.map(o=>`<li>${o}</li>`).join('')}</ol></div></section>
+<div class="wb wb-grid"><aside class="wb-rail wb-left" id="wb-left" aria-label="Parts and progress"></aside><div class="wb-main"><nav class="toc" aria-label="Parts">${P.sections.map((s,i)=>`<a href="#${s.id}" data-s="${s.id}">${i+1}. ${s.short||s.title}</a>`).join('')}</nav>
+${P.sections.map((s,i)=>`<section class="sec" id="${s.id}"><div class="sh"><span class="n">${i+1}</span><div><h2>${s.title}</h2><div class="sm">About ${s.mins} min${s.goal?' · '+s.goal:''}</div>${s.lo&&s.lo.length?`<div class="lo-chips" aria-label="Learning outcomes this part builds">${s.lo.map(i=>`<span class="lo-chip" title="${esc(P.outcomes[i].replace(/<[^>]+>/g,''))}">Outcome ${i+1}</span>`).join('')}</div>`:''}</div></div>${s.blocks.map(bl=>B[bl.type](bl)).join('')}<button class="btn secdone" type="button" data-s="${s.id}">Mark this part done</button></section>`).join('')}
+</div><aside class="wb-rail wb-right" id="wb-right" aria-label="Reminders, support reading and learning outcomes"></aside></div></main>
+<footer class="foot"><div class="f-base"><div class="wrap"><span>${P.footer}</span><a href="#top">Back to top ↑</a></div></div></footer>`;
+mounts.forEach(f=>f());
+const prog=()=>{const done=P.sections.filter(s=>store.get('sec'+s.id,false));
+ document.querySelector('.pt').textContent=`${done.length} of ${P.sections.length} parts done`;
+ P.sections.forEach(s=>{const on=store.get('sec'+s.id,false);document.querySelector(`.toc a[data-s="${s.id}"]`).classList.toggle('done',on);const b=document.querySelector(`.secdone[data-s="${s.id}"]`);b.classList.toggle('on',on);b.textContent=on?'✓ Done — click to undo':'Mark this part done'})};
+document.querySelectorAll('.secdone').forEach(b=>b.addEventListener('click',()=>{store.set('sec'+b.dataset.s,!store.get('sec'+b.dataset.s,false));prog()}));
+prog();
+if(window.WB)WB.init(P,store);
+}
+
+</script>
+</body>
+</html>

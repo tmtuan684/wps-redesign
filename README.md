@@ -19,8 +19,20 @@ The fonts load from Google Fonts. Without an internet connection, the page falls
 
 ```
 index.html               page structure and the fixed text (intro, section headings)
-style.css                all styling: RMIT colours, liquid glass panels, layout
+style.css                shared styling for every page: RMIT colours, liquid glass
+                         panels, head bar, hero card, footer, light and dark mode
+workbook.css             extra styling for the pre-class workbook pages (editors,
+                         quizzes, simulations); load it after style.css
 script.js                loads the data and builds the page from it
+workbook.js              side panes for the workbook pages: the parts menu (left), and the
+                         reminder, support reading and outcome growth (right)
+lab-rails.js             side panes for the post-class labs: the lab path (left), and the
+                         reminder, support reading and outcome growth (right)
+wk01/preclass/           Week 1 pre-class pages, one per session
+wk01/inclass/            Week 1 in-class pages, one per session; the pre-class and in-class
+                         pages link ../../style.css, ../../workbook.css and ../../workbook.js
+wk01/postclass/          Week 1 post-class learning labs, one per session; they link
+                         ../../style.css, ../../workbook.css and ../../lab-rails.js
 data/
   course.js              course structure: journey stages, session rhythm, hours,
                          assessments, Bloom's levels, the 12-week plan
@@ -75,3 +87,48 @@ The Bloom's levels in Weeks 1–3 are a first draft for review, not part of the 
 - **Fonts:** Cinzel for headings, IBM Plex Sans for body text, JetBrains Mono for small labels
 - **Style:** frosted "liquid glass" panels over a soft colour background. Light and dark mode follow the system setting.
 - **Layout:** a sticky head bar with the 12-week timeline in the middle. From "What one session looks like" downwards, side panes show a compact introduction and the four steps on screens 1240px wide and up.
+
+## Pre-class workbook pages
+
+Each session's pre-class page (in `wk01/inclass/`) keeps its content in a `PAGE` object at the top of its script. The head bar shows one segment per part, with the part's name above it. A segment fills when its part is marked done, and the part you are reading is outlined. On small screens the names are hidden and the current part is named next to the count. Click a segment to jump to its part.
+
+On wide screens (1240px and up) the page also shows two side panes, drawn by `workbook.js`:
+
+- **Left:** the session outline (the time, number of parts and how to work, taken from the hero), then every part of the page, with the one you are reading marked "you are here", ticks on the parts marked done, and the minutes left.
+- **Right:** a reminder and support reading for the current part, then the learning outcomes in full (taken from the hero), each with a bar that fills as the parts building it are marked done.
+
+While the panes show, the hero card keeps only its title and introduction. On narrower screens the panes are hidden, and the outline, the outcomes and the jump chips above the parts come back. Each part still shows which outcomes it builds.
+
+To set these up, give each entry in `PAGE.sections`:
+
+- `lo`: the outcomes the part builds, counted from 0 in `PAGE.outcomes` order, for example `lo:[0,2]`.
+- `remind`: one or two sentences to keep in mind.
+- `support` (optional): extra reading, `[{t:'Title', u:'https://…', note:'why'}]`. The part's own "Read on MDN" links are listed too.
+
+- `refs` (optional): where to look the part up in the [MDN HTML elements reference](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements). It is shown as a "Look it up" block at the end of the part and in the right pane:
+  - `cats`: the reference's category sections, by anchor id, such as `content_sectioning`, `forms` or `inline_text_semantics`.
+  - `els`: the elements the part teaches, each linked to its own MDN page. Use `h1-h6` for headings, which share one page.
+  - `deep`: specific sections of an element page, as `[element, anchor, why]`, for example `['img','accessibility','writing useful alt text']` or `['input','input_types','the table of every input type']`.
+
+
+The in-class pages use the same layout. They also set `PAGE.clock: true`, so each part shows its time slot in the 3-hour session (such as 0:20–0:50) instead of its length, and they use `PAGE.facts` and `PAGE.outLabel` for the header. Their follow-along lists use the class `fsteps`, because `style.css` already uses `.steps` on the overview page.
+
+An outcome's bar shows the minutes of the done parts that build it, out of all the minutes that build it. It is a rough guide for students, not an assessment, and the `lo` mapping is a first draft for review.
+
+## Post-class learning labs
+
+Each post-class page (in `wk01/postclass/`) is a tabbed learning lab, set up in a `LAB` object: the post-class task, a README of core concepts, an element reference, a guided playground and "apply" exercises. The lab styles are in the "post-class learning lab" section of `workbook.css`, scoped to `.lab`.
+
+The task tab shows a complete workbook page stored as a string in `LAB.taskHTML` and loaded into a frame. That page links the same stylesheets. To edit it, decode the string, change the page, and encode it again with every `</` written as `<\/`. A plain `</script>` inside the string ends the lab's script early and breaks the whole page.
+
+On wide screens (1240px and up) the lab has the same side panes as the workbook pages, drawn by `lab-rails.js`:
+
+- **Left:** the session outline from the task page, then every lab tab with its progress. The open tab lists its task parts or exercises, with the one you are on and the ones done.
+- **Right:** a reminder and support reading for the open tab, then the task's learning outcomes. Each outcome's bar grows as task parts are marked done and exercises pass.
+
+While the panes show, the task page hides its own outline, outcomes and jump chips. Set the panes up in `LAB.rail`:
+
+- `taskKey`: the task page's storage prefix (its `PAGE.key`), so the panes can see which parts are done.
+- `parts`: the task's parts in order, as `{id, short, mins, lo}`. `lo` lists the outcomes the part builds, counted from 0.
+- `exMins` and `exLo`: rough minutes per exercise and the outcomes the exercises build, per tab (`playground`, `challenges`). `exLo` takes one list for every exercise in the tab, or a list per exercise.
+- `tabs`: per tab id, `note` (shown under a tab with nothing to complete), `remind` and `reads` (`[{t, u, note}]`).

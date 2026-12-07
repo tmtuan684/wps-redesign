@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 1 Session 2 · In class</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../workbook.css">
+<script src="../../workbook.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const c=s=>'<code>'+esc(s)+'</code>';
+const H={
+  q:(d,s)=>d.querySelector(s),
+  all:(d,s)=>[...d.querySelectorAll(s)],
+  txt:el=>el?el.textContent.trim():'',
+  headingsInOrder(d){let prev=0;for(const h of d.querySelectorAll('h1,h2,h3,h4,h5,h6')){const l=+h.tagName[1];if(prev&&l>prev+1)return false;prev=l}return prev>0},
+  controls:d=>[...d.querySelectorAll('input:not([type=submit]):not([type=hidden]):not([type=button]):not([type=reset]),select,textarea')],
+  labelled(d,el){if(el.id&&d.querySelector('label[for="'+el.id.replace(/"/g,'')+'"]'))return true;return !!el.closest('label')},
+  sig(el){return el.tagName.toLowerCase()+(el.children.length?'('+[...el.children].map(H.sig).join(',')+')':'')},
+  treeHTML(node,showText){
+    if(node.nodeType===3){const t=node.textContent.trim();return showText&&t?`<li><span class="tx">"${esc(t.length>28?t.slice(0,28)+'…':t)}"</span></li>`:''}
+    if(node.nodeType!==1)return'';
+    let at='';if(node.id)at+=' #'+node.id;if(node.classList&&node.classList.length)at+=' .'+[...node.classList].join('.');
+    for(const a of ['type','name','href','for','method']){if(node.hasAttribute&&node.hasAttribute(a))at+=` ${a}="${node.getAttribute(a)}"`}
+    const kids=[...node.childNodes].map(n=>H.treeHTML(n,showText)).join('');
+    return `<li><span class="tg">${esc(node.tagName.toLowerCase())}</span><span class="at">${esc(at)}</span>${kids?'<ul>'+kids+'</ul>':''}</li>`;
+  }
+};
+
+const MDN='https://developer.mozilla.org/en-US/docs/';
+const EL=MDN+'Web/HTML/Reference/Elements';
+const tree=(code,root,showText)=>{const d=new DOMParser().parseFromString(code,'text/html');const r=root==='body'?d.body:d.documentElement;return '<ul class="tree">'+H.treeHTML(r,showText)+'</ul>'};
+const ROUND1=`<main>
+  <h1>Click and collect</h1>
+  <form action="/orders" method="post">
+    <label for="name">Name</label>
+    <input id="name" name="name">
+    <fieldset>
+      <legend>Campus</legend>
+      <label><input type="radio" name="campus" value="sgs"> Saigon South</label>
+      <label><input type="radio" name="campus" value="hn"> Hanoi</label>
+    </fieldset>
+    <button>Order</button>
+  </form>
+</main>`;
+const ROUND2=`<header><h1>x</h1></header><main><form><label>x</label><input><label>x</label><select><option>x</option><option>x</option></select><button>x</button></form></main><footer><p>x</p></footer>`;
+const ORDER=`<form action="/order" method="get">
+  <label for="item">Item</label>
+  <select id="item" name="item">
+    <option>RMIT hoodie</option>
+    <option>Recycled-paper notebook</option>
+  </select>
+
+  <label for="qty">Quantity</label>
+  <input type="number" id="qty" name="qty" min="1" max="10" value="1">
+
+  <label for="email">Email for your receipt</label>
+  <input type="email" id="email" name="email" required>
+
+  <button type="submit">Order</button>
+</form>`;
+const named=d=>H.controls(d).length>0&&H.controls(d).every(e=>e.getAttribute('name'));
+const labelledAll=d=>H.controls(d).length>0&&H.controls(d).every(e=>H.labelled(d,e));
+const orderRules=[
+ {t:'The form sends with POST to /orders',f:d=>{const f=H.q(d,'form');return f&&/^post$/i.test(f.getAttribute('method')||'')&&f.getAttribute('action')==='/orders'}},
+ {t:'A required name field',f:d=>H.all(d,'input[required]').some(i=>!i.getAttribute('type')||i.getAttribute('type')==='text')},
+ {t:'A required phone field (type="tel")',f:d=>H.q(d,'input[type="tel"][required]')},
+ {t:'An email field',f:d=>H.q(d,'input[type="email"]')},
+ {t:'A collection date with a min date',f:d=>H.q(d,'input[type="date"][min]')},
+ {t:'A collection time from 08:00 to 18:00',f:d=>H.q(d,'input[type="time"][min="08:00"][max="18:00"]')},
+ {t:'Quantity: a number from 1 to 10',f:d=>H.q(d,'input[type="number"][min="1"][max="10"]')},
+ {t:'Size: a select with at least three options',f:d=>H.all(d,'select option').length>=3},
+ {t:'Campus: at least three radios in one group, inside a fieldset with a legend',f:d=>{const r=H.all(d,'input[type="radio"]');return r.length>=3&&new Set(r.map(x=>x.getAttribute('name'))).size===1&&r[0].getAttribute('name')&&r[0].closest('fieldset')?.querySelector('legend')}},
+ {t:'A notes textarea',f:d=>H.q(d,'textarea')},
+ {t:'A newsletter checkbox',f:d=>H.q(d,'input[type="checkbox"]')},
+ {t:'A submit button',f:d=>H.q(d,'button:not([type]),button[type="submit"],input[type="submit"]')},
+ {t:'Every control has a name',f:named},
+ {t:'Every control has a label',f:labelledAll}];
+
+const PAGE={
+ key:'cosc3060-w1s2in-',clock:true,
+ kicker:'COSC3060 Web Programming Studio · Week 1 · Session 2 · In class',
+ title:'Model a page and collect input',
+ intro:'Before class you met the DOM and HTML forms. Today we brief them quickly, look inside real pages with DevTools, then build forms until they feel natural.',
+ facts:['3 hours','8 parts plus a break','Keep this page open all session'],
+ outLabel:'By the end of this session you can',
+ outcomes:['Represent a web page as a DOM tree','Use form elements in a web page'],
+ footer:'Reference: <a href="'+EL+'#forms" target="_blank" rel="noopener">MDN HTML elements reference: forms</a>. RMIT Store content on this page is sample content for practice.',
+ sections:[
+ {id:'quiz',lo:[0, 1],remind:'It counts on completion, not correctness. Guess first, then learn from the feedback.',refs:{"cats":["forms","main_root"]},short:'Opening quiz',title:'Opening code quiz',mins:10,goal:'warm up from your pre-class work',blocks:[
+  {type:'text',html:'<p>Answer from memory; it counts on completion. Afterwards we take two or three of your questions from the pre-class preview.</p>'},
+  {type:'quiz',title:'Opening code quiz',qs:[
+   {q:'Which describes the tree of this code?',code:'<nav>\n  <a href="/">Home</a>\n  <a href="/shop">Shop</a>\n</nav>',o:['nav → a → a, each inside the one before','nav has two children, the two links, which are siblings','The two links are the parents of nav'],a:1,why:'Both links sit directly inside '+c('<nav>')+', so they are its children and each other\'s siblings.'},
+   {q:'In the same code, what is the parent of the "Shop" link?',o:['The "Home" link',c('<nav>'),c('<body>')],a:1,why:'A parent is the element directly around it: '+c('<nav>')+'.'},
+   {q:'Which attribute decides whether, and under what key, a field\'s value is sent?',o:[c('id'),c('name'),c('value')],a:1,why:'Only fields with a '+c('name')+' are sent, and the name is the key.'},
+   {q:'Clicking "Email" does not move the cursor into the box. Why?',code:'<label for="mail">Email</label>\n<input type="email" id="email" name="email">',o:[c('for')+' and '+c('id')+' don\'t match','Labels never do that','The input needs a value'],a:0,why:c('for="mail"')+' points to an id that doesn\'t exist. Make both '+c('email')+'.'},
+   {q:'What is the best fix for a phone number field?',code:'<input type="number" name="phone">',o:['Keep type="number"','Use type="tel"','Use type="text" with max="10"'],a:1,why:'Phone numbers aren\'t quantities: number drops the leading 0 and shows spinner arrows. '+c('type="tel"')+' shows a phone keypad.'}
+  ]}
+ ]},
+ {id:'demo1',lo:[0],remind:'The Elements panel shows the DOM, not your source file. Where the browser repaired broken HTML, the two differ.',refs:{"cats":["main_root","content_sectioning"]},support:[{t:'Chrome DevTools: view and change the DOM',u:'https://developer.chrome.com/docs/devtools/dom',note:'the Elements panel'},{t:'Introduction to the DOM',u:MDN+'Web/API/Document_Object_Model/Introduction'}],short:'Demo: DOM',title:'Demo: your page as a tree in DevTools',mins:20,goal:'watch, then follow along',blocks:[
+  {type:'steps',title:'Follow along on your own laptop',items:[
+   'Open your RMIT Store page from Session 1 in the browser, press <b>F12</b>, and choose the <b>Elements</b> tab. This is the DOM.',
+   'Hover over nodes in the tree and watch them highlight on the page. Expand <code>main</code> and then <code>article</code>.',
+   'Double-click the product name in the tree and change it. The page updates immediately.',
+   'Now reload. Your change is gone, because you edited the <b>DOM in memory</b>, not the <b>file</b>.',
+   'In the <b>Console</b> tab, type <code>document.querySelector(\'h1\')</code> and press Enter. Then try <code>document.querySelector(\'h1\').textContent = \'Hi\'</code>. This is how JavaScript will use the tree from Week 4.']},
+  {type:'text',html:'<p>One more surprise: the browser <b>repairs</b> broken HTML when it builds the tree, so the DOM can differ from your code. Look at the tree for this broken snippet. Where did the missing closing tags go?</p>'},
+  {type:'sim',name:'repair'}
+ ]},
+ {id:'groups',lo:[0],remind:'Closed before the next opens = <b>siblings</b>. Opened inside = <b>child</b>. Check each other\'s trees before revealing.',refs:{"cats":["content_sectioning","text_content"],"els":["header","nav","main","ul","li","a"]},short:'Groups: trees',title:'Groups: tree from HTML, HTML from tree',mins:20,goal:'paper first, then DevTools',blocks:[
+  {type:'text',html:'<p><b>Round 1 (8 min).</b> In groups of three or four, draw the DOM tree of this snippet on paper or the whiteboard. Elements only; skip the text. Then reveal the answer and compare.</p>'},
+  {type:'code',label:'Round 1 snippet',code:ROUND1},
+  {type:'reveal',btn:'Reveal the Round 1 tree',html:'<div class="treebox" style="max-width:420px">'+tree(ROUND1,'body',false)+'</div>'},
+  {type:'text',html:'<p><b>Round 2 (8 min).</b> Now the other way: write the HTML that produces this tree. Use any text you like.</p>'},
+  {type:'sim',name:'target'},
+  {type:'editor',title:'Round 2',task:'<p>Write the body content for the tree above.</p>',start:'',h:240,
+   hint:'Three siblings in the body: header, main and footer. The form holds label, input, label, select and button, in that order.',
+   solution:'<header>\n  <h1>Click and collect</h1>\n</header>\n<main>\n  <form>\n    <label for="name">Name</label>\n    <input id="name" name="name">\n    <label for="size">Size</label>\n    <select id="size" name="size">\n      <option>Small</option>\n      <option>Large</option>\n    </select>\n    <button>Order</button>\n  </form>\n</main>\n<footer>\n  <p>RMIT Store</p>\n</footer>',
+   rules:[{t:'The body holds header, main and footer',f:d=>[...d.body.children].map(e=>e.tagName.toLowerCase()).join(',')==='header,main,footer'},{t:'header holds an h1',f:d=>H.sig(d.body.children[0])==='header(h1)'},{t:'main holds the form in the right order',f:d=>H.sig(d.body.children[1])==='main(form(label,input,label,select(option,option),button))'},{t:'footer holds a p',f:d=>H.sig(d.body.children[2])==='footer(p)'}],win:'Exact match.'},
+  {type:'text',html:'<p><b>Swap (4 min).</b> Swap with another group. Open their Round 2 code in a browser and check the tree in the Elements panel.</p>'}
+ ]},
+ {id:'demo2',lo:[1],remind:'Watch the Network panel: <code>action</code> is where, <code>method</code> is how, <code>name</code> is the key. No name, not sent.',refs:{"cats":["forms"],"els":["form","input","button"],"deep":[["form","attributes","action and method"]]},support:[{t:'Sending form data',u:MDN+'Learn_web_development/Extensions/Forms/Sending_and_retrieving_form_data'}],short:'Demo: forms',title:'Demo: what a form really sends',mins:20,goal:'watch, then try each step',blocks:[
+  {type:'text',html:'<p>Your lecturer builds this order form live. Follow each step in the editor below. The preview shows what the browser would send when you submit.</p>'},
+  {type:'steps',title:'Steps',items:[
+   'Submit the form as it is. Read the query string after <code>?</code>: each value is sent under its <code>name</code>.',
+   'Delete <code>name="qty"</code> and submit again. The quantity is no longer sent.',
+   'Put it back. Leave the email empty and submit: <code>required</code> stops you. Type "abc": <code>type="email"</code> stops you.',
+   'Change the method to <code>post</code> and submit. The data has moved out of the URL. (In a real browser, you would find it under Network → Payload.)',
+   'Add a <code>textarea</code> named <code>notes</code> with a label, then check.']},
+  {type:'editor',title:'follow the demo',task:'<p>Work through the steps above, then check.</p>',start:ORDER,h:330,
+   hint:'Change <code>method="get"</code> to <code>method="post"</code>, and add <code>&lt;label for="notes"&gt;Notes&lt;/label&gt; &lt;textarea id="notes" name="notes"&gt;&lt;/textarea&gt;</code>.',
+   rules:[{t:'Every field still has a name',f:named},{t:'The form now uses POST',f:d=>/^post$/i.test(H.q(d,'form')?.getAttribute('method')||'')},{t:'A labelled notes textarea',f:d=>{const t=H.q(d,'textarea[name="notes"]');return t&&H.labelled(d,t)}}]}
+ ]},
+ {id:'lab',lo:[1],remind:'Every control needs a <code>name</code> and a label. Group related options: <code>optgroup</code> in a drop-down, <code>fieldset</code> for checkboxes.',refs:{"cats":["forms"],"els":["select","optgroup","option","input","textarea","datalist","label","fieldset"],"deep":[["input","input_types","date, time, checkbox and more"],["input","attributes","pattern, min, max and maxlength"]]},short:'Lab practice',title:'Learning lab: form exercises',mins:35,goal:'from easy to harder',blocks:[
+  {type:'text',html:'<p>Work through the exercises in order. Each checks your code; the extension is for fast finishers.</p>'},
+  {type:'editor',title:'1 · A grouped product menu',task:'<p>Make a labelled drop-down called <code>item</code> whose options are grouped: <b>Clothing</b> (Hoodie, T-shirt) and <b>Stationery</b> (Notebook, Pen).</p>',h:230,start:'',
+   hint:'Use <code>&lt;optgroup label="Clothing"&gt;</code> around each group of <code>option</code> elements.',
+   solution:'<label for="item">Item</label>\n<select id="item" name="item">\n  <optgroup label="Clothing">\n    <option>Hoodie</option>\n    <option>T-shirt</option>\n  </optgroup>\n  <optgroup label="Stationery">\n    <option>Notebook</option>\n    <option>Pen</option>\n  </optgroup>\n</select>',
+   rules:[{t:'A select named item',f:d=>H.q(d,'select[name="item"]')},{t:'Two optgroups, each with a label',f:d=>H.all(d,'optgroup[label]').length===2},{t:'Each group has two options',f:d=>H.all(d,'optgroup').every(g=>g.querySelectorAll('option').length===2)},{t:'The select has a label',f:d=>H.q(d,'select')&&H.labelled(d,H.q(d,'select'))}]},
+  {type:'editor',title:'2 · Gift extras checkboxes',task:'<p>Customers can choose <b>several</b> gift extras: gift wrap, a greeting card and a gift box. Group them under the caption "Gift extras".</p>',h:200,start:'',
+   hint:'Checkboxes in a <code>fieldset</code> with a <code>legend</code>. Give them the same <code>name</code> and different <code>value</code>s.',
+   solution:'<fieldset>\n  <legend>Gift extras</legend>\n  <label><input type="checkbox" name="extras" value="wrap"> Gift wrap</label>\n  <label><input type="checkbox" name="extras" value="card"> Greeting card</label>\n  <label><input type="checkbox" name="extras" value="box"> Gift box</label>\n</fieldset>',
+   rules:[{t:'A fieldset with the legend "Gift extras"',f:d=>/gift extras/i.test(H.txt(H.q(d,'fieldset legend')))},{t:'Three checkboxes',f:d=>H.all(d,'input[type="checkbox"]').length===3},{t:'They share one name',f:d=>{const n=H.all(d,'input[type="checkbox"]').map(x=>x.getAttribute('name'));return n[0]&&new Set(n).size===1}},{t:'Each has its own value',f:d=>{const v=H.all(d,'input[type="checkbox"]').map(x=>x.getAttribute('value'));return v.every(Boolean)&&new Set(v).size===v.length}},{t:'Each is labelled',f:labelledAll}]},
+  {type:'editor',title:'3 · Special requests',task:'<p>Add a labelled box for <b>special requests</b>: four rows tall, at most 200 characters, with placeholder text that gives an example.</p>',h:160,start:'',
+   hint:'<code>textarea</code> with <code>rows</code>, <code>maxlength</code> and <code>placeholder</code>.',
+   solution:'<label for="req">Special requests</label>\n<textarea id="req" name="requests" rows="4" maxlength="200" placeholder="For example: please collect after 5 pm"></textarea>',
+   rules:[{t:'A textarea with a name',f:d=>H.q(d,'textarea[name]')},{t:'rows="4"',f:d=>H.q(d,'textarea[rows="4"]')},{t:'maxlength="200"',f:d=>H.q(d,'textarea[maxlength="200"]')},{t:'A placeholder',f:d=>H.q(d,'textarea[placeholder]')},{t:'A label',f:labelledAll}]},
+  {type:'editor',title:'4 · Student ID for the discount',task:'<p>Students get 10% off. Add a required, labelled <b>student ID</b> field that only accepts a lowercase <code>s</code> followed by exactly seven digits, such as <code>s3812345</code>. Add a <code>title</code> that explains the format. Test it in the preview with a wrong ID.</p>',h:200,start:'<form action="/discount" method="post">\n\n  <button type="submit">Apply discount</button>\n</form>',
+   hint:'<code>pattern="s[0-9]{7}"</code>. The browser shows your <code>title</code> when the pattern fails.',
+   solution:'<form action="/discount" method="post">\n  <label for="sid">Student ID</label>\n  <input id="sid" name="sid" required pattern="s[0-9]{7}" title="s followed by 7 digits, for example s3812345">\n  <button type="submit">Apply discount</button>\n</form>',
+   rules:[{t:'A required field with a name',f:d=>H.q(d,'input[required][name]')},{t:'The pattern accepts s3812345 and rejects S381234',f:d=>{const p=H.q(d,'input[pattern]')?.getAttribute('pattern');if(!p)return false;const re=new RegExp('^(?:'+p+')$');return re.test('s3812345')&&!re.test('S381234')&&!re.test('s381234')}},{t:'A title explains the format',f:d=>H.q(d,'input[pattern][title]')},{t:'A label',f:labelledAll}]},
+  {type:'editor',title:'5 · Pickup date and time',task:'<p>Pickups are only possible in <b>March 2027</b>, between <b>08:00 and 18:00</b>, when the store is open. Add a labelled date field and a labelled time field that enforce this.</p>',h:200,start:'',
+   hint:'Dates use the format <code>2027-03-01</code>; times use <code>08:00</code>.',
+   solution:'<label for="pd">Pickup date</label>\n<input type="date" id="pd" name="date" min="2027-03-01" max="2027-03-31">\n<label for="pt">Pickup time</label>\n<input type="time" id="pt" name="time" min="08:00" max="18:00">',
+   rules:[{t:'A date limited to March 2027',f:d=>H.q(d,'input[type="date"][min="2027-03-01"][max="2027-03-31"]')},{t:'A time limited to 08:00–18:00',f:d=>H.q(d,'input[type="time"][min="08:00"][max="18:00"]')},{t:'Both have names',f:named},{t:'Both have labels',f:labelledAll}]},
+  {type:'editor',title:'Extension · Suggestions as you type',task:'<p>Make a labelled <b>product search</b> field that suggests at least three products as the customer types, but still allows any text.</p>',h:200,start:'',
+   hint:'Connect the input to a <code>datalist</code> with <code>list="…"</code> matching the datalist\'s <code>id</code>.',
+   solution:'<label for="search">Search the store</label>\n<input id="search" name="q" list="products">\n<datalist id="products">\n  <option value="RMIT hoodie">\n  <option value="Recycled-paper notebook">\n  <option value="Canvas tote bag">\n</datalist>',
+   rules:[{t:'An input with a list attribute',f:d=>H.q(d,'input[list]')},{t:'A datalist whose id matches',f:d=>{const i=H.q(d,'input[list]');return i&&H.q(d,'datalist#'+i.getAttribute('list'))}},{t:'At least three suggestions',f:d=>H.all(d,'datalist option').length>=3},{t:'The input has a name and a label',f:d=>named(d)&&labelledAll(d)}]}
+ ]},
+ {id:'break',lo:[],remind:'Step away from the screen. Stretch, drink some water, look at something far away.',short:'Break',title:'Break',mins:10,blocks:[{type:'text',html:'<p>Ten minutes. Then we build the click-and-collect order form.</p>'}]},
+ {id:'apply',lo:[1],remind:'Work through the spec bullet by bullet and check often. One radio group = one shared <code>name</code>, inside a <code>fieldset</code> with a <code>legend</code>.',refs:{"cats":["forms"],"els":["form","label","input","select","fieldset","legend","textarea","button"],"deep":[["input","input_types","tel, email, date, time, number"],["label","accessibility","labels everyone can use"]]},short:'Apply',title:'Apply: the RMIT Store "Click and collect" form',mins:35,goal:'a complete, accessible form',blocks:[
+  {type:'text',html:'<p>The RMIT Store is taking click-and-collect orders online. Build the order page from this specification, in VS Code or the editor below. Paste your final code here to check it.</p><div class="spec"><div class="lbl">Specification</div><ul><li>A page heading "Click and collect". The form sends with <b>POST</b> to <code>/orders</code>.</li><li><b>Name</b> (required) and <b>phone</b> (required). <b>Email</b>, checked as an email.</li><li><b>Collection date</b>, which can\'t be before 1 March 2027 (in Week 4, JavaScript will set this to today). <b>Collection time</b> between 08:00 and 18:00, when the store is open.</li><li><b>Quantity</b> from 1 to 10.</li><li><b>Size</b> as a drop-down: S, M, L or XL.</li><li><b>Campus</b> to collect from, as one group of radio buttons: Saigon South, Hanoi, Da Nang, with a caption.</li><li><b>Notes</b> for anything else, and a <b>newsletter</b> checkbox.</li><li>A submit button. Every control has a <code>name</code> and a label.</li></ul></div>'},
+  {type:'editor',kind:'challenge',title:'Click and collect',start:'',h:400,hint:'Work field by field and check often. Put the campus radios in a fieldset with a legend, all with the same name.',rules:orderRules,win:'Your order form meets the whole specification. Get ready to teach it back.'}
+ ]},
+ {id:'teach',lo:[0, 1],remind:'Show the tree of your campus fieldset, then explain <b>one</b> choice and the alternative you rejected.',refs:{"cats":["forms"],"els":["fieldset","legend","input"]},short:'Teach-back',title:'Teach-back',mins:15,goal:'explain your tree and one choice',blocks:[
+  {type:'text',html:'<p>Three or four pairs present, about three minutes each. If you aren\'t presenting, prepare anyway; you may be asked next.</p>'},
+  {type:'steps',title:'How to present',items:['Open your order form in the browser and show it.','Open the Elements panel and walk us through the tree of your <b>campus</b> fieldset: parent, children, siblings.','Explain <b>one design choice</b>: why this input type, this grouping, or this validation, and what the alternative would have been.','Take one question from the class.']},
+  {type:'note',key:'teach2',label:'My teach-back notes',prompt:'Write the design choice you will explain, and the alternative you rejected.'}
+ ]},
+ {id:'project',lo:[1],remind:'Same header, nav and footer as <code>index.html</code>; every control labelled and named; the validator shows no errors.',refs:{"cats":["forms"]},support:[{t:'W3C HTML validator',u:'https://validator.w3.org/#validate_by_input'}],short:'My project',title:'My project: add a contact form',mins:15,goal:'grow your practice site',blocks:[
+  {type:'steps',title:'Today\'s steps',items:['Open your <code>practice-site</code> folder from Session 1.','Create <code>contact.html</code> with the same header, nav and footer as <code>index.html</code>, and add a Contact link to the nav on both pages.','In <code>main</code>, build a contact form: name, email, a subject drop-down, a message, and a submit button. It sends with POST to <code>/contact</code>.','Make the name, email and message required. Label every control.','Validate the page with the W3C validator.']},
+  {type:'selfcheck',label:'Before you leave',items:['contact.html exists and is linked from the nav','Every control has a name and a label','Required fields stop an empty submit','The validator shows no errors']}
+ ]}
+ ],
+ sims:{
+  repair(b,x){const id=x.id();const start=`<ul>
+  <li>Hoodie
+  <li>Notebook
+</ul>
+<p>Sale ends <strong>Friday</p>
+<p>Visit us soon.`;
+   x.mounts.push(()=>{const r=document.getElementById(id),ta=r.querySelector('textarea'),box=r.querySelector('.treebox');const draw=()=>{box.innerHTML=tree(ta.value,'body',true)};let t;ta.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(draw,200)});draw()});
+   return `<div class="sim" id="${id}"><div class="lbl">Broken code (left) and the tree the browser builds (right)</div><div class="split"><textarea spellcheck="false" aria-label="Broken HTML" style="min-height:260px">${esc(start)}</textarea><div class="treebox" style="min-height:260px"></div></div><p class="sm">Fix the code on the left and watch the tree. Lesson: never rely on the browser's repairs; close your tags.</p></div>`},
+  target(b,x){return `<div class="sim"><div class="lbl">Round 2 target tree (the body only)</div><div class="treebox" style="max-width:420px">${tree(ROUND2,'body',false)}</div></div>`}
+ }
+};
+
+{
+const P=PAGE;
+const store={get(k,d){try{const v=localStorage.getItem(P.key+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(P.key+k,JSON.stringify(v))}catch(e){}}};
+const parse=code=>new DOMParser().parseFromString(code,'text/html');
+const INJECT=`<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a){e.preventDefault()}});document.addEventListener('submit',function(e){e.preventDefault();var f=e.target,q=new URLSearchParams(new FormData(f)).toString(),m=(f.getAttribute('method')||'get').toUpperCase(),u=f.getAttribute('action')||'(this page)';var d=document.getElementById('__sent');if(!d){d=document.createElement('pre');d.id='__sent';d.style.cssText='background:#fff3c4;color:#3d2c00;padding:8px;font:12px monospace;white-space:pre-wrap;border-radius:6px;margin-top:10px';document.body.appendChild(d)}d.textContent=m==='POST'?'Browser would send:\\nPOST '+u+'\\n\\n'+q:'Browser would send:\\nGET '+u+'?'+q})<\/script>`;
+const wrap=code=>(/<html|<body|<!doctype/i.test(code)?code:'<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:10px;line-height:1.5;color:#1b1b3a}</style></head><body>'+code+'</body></html>')+INJECT;
+const setFrame=(f,code)=>{f.srcdoc=wrap(code)};
+let uid=0;const mounts=[];
+const ctx={esc,c,H,store,parse,setFrame,mounts,id:()=>'k'+(uid++)};
+
+const B={
+ text:b=>`<div class="prose">${b.html}</div>`,
+ tip:b=>`<div class="tip"><b>${b.t||'Tip:'}</b> ${b.html}</div>`,
+ code:b=>`${b.label?`<div class="lbl">${b.label}</div>`:''}<pre class="code"><code>${esc(b.code)}</code></pre>`,
+ read:b=>`<div class="read"><div class="lbl">Read on MDN${b.mins?` · about ${b.mins} min`:''}</div><ul>${b.items.map(i=>`<li><a href="${i.u}" target="_blank" rel="noopener">${esc(i.t)}</a>${i.note?` <span>— ${i.note}</span>`:''}</li>`).join('')}</ul></div>`,
+ example:b=>{const id=ctx.id();mounts.push(()=>setFrame(document.getElementById(id),b.code));
+  return `<div class="ex"><div class="lbl">Example${b.title?': '+b.title:''}</div><div class="split"><pre class="code"><code>${esc(b.code)}</code></pre><iframe id="${id}" title="Example preview" sandbox="allow-scripts allow-forms" style="min-height:${b.h||240}px"></iframe></div>${b.note?`<div class="prose" style="margin-top:8px"><p>${b.note}</p></div>`:''}</div>`},
+ preview:b=>{const id=ctx.id();mounts.push(()=>setFrame(document.getElementById(id),b.code));
+  return `<div class="ex"><div class="lbl">${b.title}</div><iframe id="${id}" title="${esc(b.title)}" sandbox="allow-scripts allow-forms" style="min-height:${b.h||420}px"></iframe></div>`},
+ note:b=>{const id=ctx.id();mounts.push(()=>{const t=document.getElementById(id),btn=document.getElementById(id+'b');t.value=store.get('note'+b.key,'');t.addEventListener('input',()=>store.set('note'+b.key,t.value));btn.addEventListener('click',()=>{try{navigator.clipboard.writeText(t.value).then(()=>{btn.textContent='Copied'},()=>{btn.textContent='Select and copy the text instead'})}catch(e){btn.textContent='Select and copy the text instead'}})});
+  return `<div class="note"><div class="lbl">${b.label||'Your note'}</div><div class="prose"><p>${b.prompt}</p></div><textarea id="${id}" aria-label="${esc(b.label||'Your note')}" placeholder="${esc(b.ph||'')}"></textarea><div class="bar"><button class="btn" id="${id}b" type="button">Copy my note</button></div></div>`},
+ editor:b=>{const id=ctx.id();const kind=b.kind||'exercise';mounts.push(()=>mountEditor(id,b));
+  const sol=b.solution||(kind==='repeat'?b.target:'');
+  return `<div class="ed ${kind}" id="${id}"><div class="edhead"><span class="badge">${{repeat:'Repeat after me',exercise:'Try it',challenge:'Challenge'}[kind]}${b.title?' · '+b.title:''}</span><span class="done" hidden>✓ Done</span></div>
+  <div class="prose">${b.task}</div>
+  ${b.target?`<div class="lbl">Type this yourself (pasting is switched off here)</div><pre class="code"><code>${esc(b.target)}</code></pre><div class="lbl">Your code</div>`:''}
+  <div class="split"><textarea spellcheck="false" autocapitalize="off" aria-label="Code editor" style="min-height:${b.h||240}px">${esc(b.start||'')}</textarea><iframe title="Live preview" sandbox="allow-scripts allow-forms" style="min-height:${b.h||240}px"></iframe></div>
+  <div class="bar"><button class="btn pri" type="button" data-a="check">Check my code</button>${b.hint?'<button class="btn" type="button" data-a="hint">Hint</button>':''}${sol&&kind!=='repeat'?'<button class="btn" type="button" data-a="sol">Show a solution</button>':''}<button class="btn ghost" type="button" data-a="reset">Reset</button></div>
+  <div class="hintbox" hidden>${b.hint||''}</div><ul class="res" aria-live="polite"></ul>
+  ${sol&&kind!=='repeat'?`<pre class="code sol" hidden><code>${esc(sol)}</code></pre>`:''}</div>`},
+ quiz:b=>{const id=ctx.id();mounts.push(()=>mountQuiz(id,b));
+  return `<div class="quiz" id="${id}"><div class="edhead"><span class="badge">${b.title||'Quick check'}</span><span class="score" aria-live="polite"></span></div>${b.qs.map((q,i)=>`<fieldset class="qq"><legend>${i+1}. ${q.q}</legend>${q.code?`<pre class="code"><code>${esc(q.code)}</code></pre>`:''}${q.o.map((o,j)=>`<label class="opt"><input type="radio" name="${id}_${i}" value="${j}"><span>${o}</span></label>`).join('')}<p class="fb" hidden></p></fieldset>`).join('')}</div>`},
+ sim:b=>P.sims[b.name](b,ctx),
+ steps:b=>`<div class="ex"><div class="lbl">${b.title||'Follow along'}</div><ol class="fsteps">${b.items.map(i=>`<li>${i}</li>`).join('')}</ol></div>`,
+ raw:b=>{const id=ctx.id();mounts.push(()=>{const btn=document.getElementById(id+'b');btn.addEventListener('click',()=>{try{navigator.clipboard.writeText(b.text).then(()=>{btn.textContent='Copied'},()=>{btn.textContent='Select and copy the text instead'})}catch(e){btn.textContent='Select and copy the text instead'}})});
+  return `<div class="ex"><div class="lbl">${b.title||'Raw content'}</div><pre class="code rawtxt" id="${id}"><code>${esc(b.text)}</code></pre><div class="bar"><button class="btn" type="button" id="${id}b">Copy the raw content</button></div></div>`},
+ reveal:b=>{const id=ctx.id();mounts.push(()=>{const btn=document.getElementById(id+'b'),box=document.getElementById(id);btn.addEventListener('click',()=>{box.hidden=!box.hidden;btn.textContent=box.hidden?b.btn:'Hide'})});
+  return `<div class="bar"><button class="btn" type="button" id="${id}b">${b.btn}</button></div><div id="${id}" hidden style="margin-top:10px">${b.html}</div>`},
+ selfcheck:b=>{const id=ctx.id();mounts.push(()=>{document.querySelectorAll('#'+id+' input').forEach((x,i)=>{x.checked=store.get('sc'+id+i,false);x.addEventListener('change',()=>store.set('sc'+id+i,x.checked))})});
+  return `<div class="selfc" id="${id}"><div class="lbl">${b.label||'Before class, can you…'}</div>${b.items.map(t=>`<label><input type="checkbox"><span>${t}</span></label>`).join('')}</div>`}
+};
+
+function markDone(r){r.querySelector('.done').hidden=false}
+function mountEditor(id,b){
+ const r=document.getElementById(id),ta=r.querySelector('textarea'),fr=r.querySelector('iframe'),res=r.querySelector('.res');
+ const saved=store.get('ed'+id,null);if(saved!=null)ta.value=saved;
+ let t;const upd=()=>{clearTimeout(t);t=setTimeout(()=>{setFrame(fr,ta.value);store.set('ed'+id,ta.value)},300)};
+ ta.addEventListener('input',upd);
+ ta.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');upd()}});
+ if(b.kind==='repeat'){ta.addEventListener('paste',e=>{e.preventDefault();res.innerHTML='<li class="info">Type it rather than paste. Your fingers learn the syntax.</li>'});ta.addEventListener('drop',e=>e.preventDefault())}
+ setFrame(fr,ta.value);if(store.get('done'+id,false))markDone(r);
+ r.querySelector('.bar').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;const a=btn.dataset.a;
+  if(a==='check'){const d=parse(ta.value);const out=b.rules.map(x=>{let ok=false;try{ok=!!x.f(d,ta.value)}catch(_){}return{ok,t:x.t}});const all=out.every(o=>o.ok);
+   res.innerHTML=out.map(o=>`<li class="${o.ok?'ok':'no'}">${o.ok?'✓':'✗'} ${esc(o.t)}</li>`).join('')+(all?`<li class="win">${esc(b.win||'All checks passed. Nice work!')}</li>`:'');
+   if(all){store.set('done'+id,true);markDone(r)}}
+  if(a==='hint'){const h=r.querySelector('.hintbox');h.hidden=!h.hidden}
+  if(a==='sol'){const s=r.querySelector('.sol');s.hidden=!s.hidden;btn.textContent=s.hidden?'Show a solution':'Hide the solution'}
+  if(a==='reset'){ta.value=b.start||'';setFrame(fr,ta.value);store.set('ed'+id,null);res.innerHTML=''}
+ });
+}
+function mountQuiz(id,b){
+ const r=document.getElementById(id),sc=r.querySelector('.score');const first={};
+ const show=()=>{const n=Object.keys(first).length;const right=Object.values(first).filter(Boolean).length;sc.textContent=n?`${right} of ${b.qs.length} right on the first try`:''};
+ r.querySelectorAll('.qq').forEach((fs,i)=>{const q=b.qs[i],fb=fs.querySelector('.fb');
+  fs.addEventListener('change',e=>{const v=+e.target.value,ok=v===q.a;if(!(i in first))first[i]=ok;
+   fs.querySelectorAll('.opt').forEach((l,j)=>{l.classList.remove('right','wrong');if(j===v)l.classList.add(ok?'right':'wrong')});
+   fb.hidden=false;fb.innerHTML=ok?'<b style="color:var(--ok)">Correct.</b> '+q.why:'<b style="color:var(--no)">Not quite.</b> '+(q.nudge||'Have another look and try again.');show()})});
+}
+
+const total=P.sections.reduce((a,s)=>a+s.mins,0);
+const fmt=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+const clockOf=i=>{const st=P.sections.slice(0,i).reduce((a,s)=>a+s.mins,0);return fmt(st)+'–'+fmt(st+P.sections[i].mins)};
+const app=document.getElementById('app');
+app.innerHTML=`<header class="headbar"><div class="hb-in wb-hb">
+<div class="hb-l"><a class="brand" href="../../index.html" title="Back to the course overview"><span class="mark">WPS</span><span class="wb-crumb">${P.kicker.split(' · ').slice(1).join(' · ')}</span><span class="sr">COSC3060 Web Programming Studio, back to the course overview</span></a></div>
+<div class="prog"><ol class="psteps" id="wb-steps" aria-label="Topics on this page and your progress"></ol><span id="wb-now"></span><span class="pt"></span></div></div></header>
+<main id="top"><section class="band top"><div class="wrap"><div class="kick">${P.kicker}</div><h1>${P.title}</h1><p>${P.intro}</p>
+<ul class="goals">${(P.facts||[`About ${total} minutes`,`${P.sections.length} short parts`,'Work at your own pace; your progress is saved in this browser']).map(f=>`<li>${f}</li>`).join('')}</ul>
+<div class="lbl">${P.outLabel||'By the end of this preparation you can'}</div><ol class="outcomes">${P.outcomes.map(o=>`<li>${o}</li>`).join('')}</ol></div></section>
+<div class="wb wb-grid"><aside class="wb-rail wb-left" id="wb-left" aria-label="Parts and progress"></aside><div class="wb-main"><nav class="toc" aria-label="Parts">${P.sections.map((s,i)=>`<a href="#${s.id}" data-s="${s.id}">${i+1}. ${s.short||s.title}</a>`).join('')}</nav>
+${P.sections.map((s,i)=>`<section class="sec" id="${s.id}"><div class="sh"><span class="n">${i+1}</span><div><h2>${s.title}</h2><div class="sm">${P.clock?clockOf(i)+' · '+s.mins+' min':'About '+s.mins+' min'}${s.goal?' · '+s.goal:''}</div>${s.lo&&s.lo.length?`<div class="lo-chips" aria-label="Learning outcomes this part builds">${s.lo.map(i=>`<span class="lo-chip" title="${esc(P.outcomes[i].replace(/<[^>]+>/g,''))}">Outcome ${i+1}</span>`).join('')}</div>`:''}</div></div>${s.blocks.map(bl=>B[bl.type](bl)).join('')}<button class="btn secdone" type="button" data-s="${s.id}">Mark this part done</button></section>`).join('')}
+</div><aside class="wb-rail wb-right" id="wb-right" aria-label="Reminders, support reading and learning outcomes"></aside></div></main>
+<footer class="foot"><div class="f-base"><div class="wrap"><span>${P.footer}</span><a href="#top">Back to top ↑</a></div></div></footer>`;
+mounts.forEach(f=>f());
+const prog=()=>{const done=P.sections.filter(s=>store.get('sec'+s.id,false));
+ document.querySelector('.pt').textContent=`${done.length} of ${P.sections.length} parts done`;
+ P.sections.forEach(s=>{const on=store.get('sec'+s.id,false);document.querySelector(`.toc a[data-s="${s.id}"]`).classList.toggle('done',on);const b=document.querySelector(`.secdone[data-s="${s.id}"]`);b.classList.toggle('on',on);b.textContent=on?'✓ Done — click to undo':'Mark this part done'})};
+document.querySelectorAll('.secdone').forEach(b=>b.addEventListener('click',()=>{store.set('sec'+b.dataset.s,!store.get('sec'+b.dataset.s,false));prog()}));
+prog();
+if(window.WB)WB.init(P,store);
+}
+
+</script>
+</body>
+</html>

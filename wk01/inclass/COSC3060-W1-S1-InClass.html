@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 1 Session 1 · In class</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../workbook.css">
+<script src="../../workbook.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const c=s=>'<code>'+esc(s)+'</code>';
+const H={
+  q:(d,s)=>d.querySelector(s),
+  all:(d,s)=>[...d.querySelectorAll(s)],
+  txt:el=>el?el.textContent.trim():'',
+  headingsInOrder(d){let prev=0;for(const h of d.querySelectorAll('h1,h2,h3,h4,h5,h6')){const l=+h.tagName[1];if(prev&&l>prev+1)return false;prev=l}return prev>0},
+  controls:d=>[...d.querySelectorAll('input:not([type=submit]):not([type=hidden]):not([type=button]):not([type=reset]),select,textarea')],
+  labelled(d,el){if(el.id&&d.querySelector('label[for="'+el.id.replace(/"/g,'')+'"]'))return true;return !!el.closest('label')},
+  sig(el){return el.tagName.toLowerCase()+(el.children.length?'('+[...el.children].map(H.sig).join(',')+')':'')},
+  treeHTML(node,showText){
+    if(node.nodeType===3){const t=node.textContent.trim();return showText&&t?`<li><span class="tx">"${esc(t.length>28?t.slice(0,28)+'…':t)}"</span></li>`:''}
+    if(node.nodeType!==1)return'';
+    let at='';if(node.id)at+=' #'+node.id;if(node.classList&&node.classList.length)at+=' .'+[...node.classList].join('.');
+    for(const a of ['type','name','href','for','method']){if(node.hasAttribute&&node.hasAttribute(a))at+=` ${a}="${node.getAttribute(a)}"`}
+    const kids=[...node.childNodes].map(n=>H.treeHTML(n,showText)).join('');
+    return `<li><span class="tg">${esc(node.tagName.toLowerCase())}</span><span class="at">${esc(at)}</span>${kids?'<ul>'+kids+'</ul>':''}</li>`;
+  }
+};
+
+const MDN='https://developer.mozilla.org/en-US/docs/';
+const EL=MDN+'Web/HTML/Reference/Elements';
+const VALIDATOR='https://validator.w3.org/#validate_by_input';
+const RAW=`RMIT Store
+Official merchandise for RMIT University Vietnam students and staff
+
+Menu: Home (index.html) | Clothing (clothing.html) | Stationery (stationery.html) | Gifts (gifts.html) | Sale (sale.html)
+
+RMIT Vietnam Hoodie
+[Photo: hoodie-navy.jpg, a navy hoodie with the university logo on the chest]
+A warm, soft hoodie for air-conditioned lecture rooms. Limited edition: only 200 made this semester.
+Price: 650,000 VND
+Sizes: S, M, L, XL
+Colours: navy, grey
+How to order:
+1. Choose your size and colour.
+2. Pay online with your student card.
+3. Collect it from the campus store within three days.
+
+Free pickup on campus
+Order before 3 pm and collect it the same day at the Saigon South campus store.
+
+Back to all clothing (clothing.html)
+
+Contact: store@example.edu.vn | © 2027 RMIT Store`;
+const DEMO=`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Stationery · RMIT Store</title>
+</head>
+<body>
+  <header>
+    <h1>RMIT Store</h1>
+  </header>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="stationery.html">Stationery</a>
+  </nav>
+  <main>
+    <h2>Notebooks</h2>
+    <ul>
+      <li>Recycled-paper notebook · 45,000 VND</li>
+      <li>Pocket notebook · 30,000 VND</li>
+    </ul>
+    <h2>How to order</h2>
+    <ol>
+      <li>Choose an item.</li>
+      <li>Pay at the counter.</li>
+    </ol>
+    <img src="notebook.jpg" alt="A brown notebook with a red university logo">
+  </main>
+  <footer>
+    <p>RMIT Store · Saigon South campus</p>
+  </footer>
+</body>
+</html>`;
+const applyRules=[
+ {t:'Starts with <!DOCTYPE html>, and <html> has a lang',f:(d,s)=>/^\s*<!doctype html>/i.test(s)&&/<html[^>]*\slang\s*=/i.test(s)},
+ {t:'The head has meta charset and a title mentioning RMIT Store',f:d=>H.q(d,'head meta[charset]')&&/rmit store/i.test(d.title)},
+ {t:'A <header> holds the store name as the only <h1>',f:d=>H.q(d,'header h1')&&H.all(d,'h1').length===1},
+ {t:'A <nav> holds the five menu links',f:d=>H.all(d,'nav a[href]').length>=5},
+ {t:'<main> holds the product as an <article> with an <h2>',f:d=>H.q(d,'main article h2')},
+ {t:'The photo uses hoodie-navy.jpg with meaningful alt text',f:d=>{const i=H.q(d,'img[src="hoodie-navy.jpg"]');return i&&(i.getAttribute('alt')||'').trim().split(/\s+/).length>=3}},
+ {t:'"Limited edition" is marked as important',f:d=>H.all(d,'strong').some(s=>/limited edition/i.test(H.txt(s)))},
+ {t:'Sizes and colours are unordered lists',f:d=>H.all(d,'article ul').length>=2},
+ {t:'The ordering steps are an ordered list of three items',f:d=>H.all(d,'ol > li').length===3},
+ {t:'The pickup notice is an <aside> with a heading',f:d=>H.q(d,'aside h2, aside h3')},
+ {t:'"Back to all clothing" links to clothing.html',f:d=>H.all(d,'a[href="clothing.html"]').some(a=>/back to all clothing/i.test(H.txt(a)))},
+ {t:'A <footer> holds the contact and copyright',f:d=>/store@example\.edu\.vn/.test(H.txt(H.q(d,'footer')))&&/©|&copy;/.test(H.q(d,'footer')?.innerHTML||'')},
+ {t:'Heading levels don\'t skip',f:d=>H.headingsInOrder(d)},
+ {t:'No <div> is used',f:d=>!H.q(d,'body div')}];
+
+const PAGE={
+ key:'cosc3060-w1s1in-',clock:true,
+ kicker:'COSC3060 Web Programming Studio · Week 1 · Session 1 · In class',
+ title:'Structure a page',
+ intro:'You read about HTML before class. Today we brief it quickly, then practise until it becomes yours: a quiz, a demo, a pair activity, lab exercises, and a real page built from raw content.',
+ facts:['3 hours','8 parts plus a break','Keep this page open all session'],
+ outLabel:'By the end of this session you can',
+ outcomes:['Describe the purpose of HTML and its elements, and choose appropriate HTML elements for a given design intention','Develop HTML pages'],
+ footer:'Reference: <a href="'+EL+'" target="_blank" rel="noopener">MDN HTML elements reference</a>. RMIT Store content on this page is sample content for practice.',
+ sections:[
+ {id:'quiz',lo:[0],remind:'It counts on completion, not correctness. Guess, then read the feedback: that is where the learning happens.',refs:{"cats":["text_content","inline_text_semantics","document_metadata"],"els":["strong","ol","ul","img"]},short:'Opening quiz',title:'Opening code quiz',mins:10,goal:'warm up from your pre-class work',blocks:[
+  {type:'text',html:'<p>Answer from memory. It counts on completion, not on correctness, so make your best guess and learn from the feedback.</p>'},
+  {type:'quiz',title:'Opening code quiz',qs:[
+   {q:'What is wrong with this line?',code:'<p>Open <strong>daily</p></strong>',o:['Nothing; it is valid','The tags close in the wrong order: '+c('</strong>')+' must come before '+c('</p>'),c('<strong>')+' cannot go inside '+c('<p>')],a:1,why:'The element opened last closes first: '+c('<p>Open <strong>daily</strong></p>')+'.'},
+   {q:'What does this show in the browser?',code:'<ol>\n  <li>Choose a size</li>\n  <li>Pay at the counter</li>\n</ol>',o:['Two bullet points','A numbered list: 1. and 2.','The two lines joined on one line'],a:1,why:c('<ol>')+' is an ordered list, so the browser numbers its items.'},
+   {q:'The store sells a hoodie in navy, grey and white. Which element fits the colours best?',o:[c('<ol>'),c('<ul>'),'Three '+c('<h3>')+' headings'],a:1,why:'The order doesn\'t matter, so it\'s an unordered list.'},
+   {q:'What is missing from this page?',code:'<!DOCTYPE html>\n<html>\n<head>\n  <title>RMIT Store</title>\n</head>\n<body>\n  <h1>RMIT Store</h1>\n</body>\n</html>',o:['The body','A lang attribute and meta charset','Nothing'],a:1,why:'Add '+c('lang="en"')+' to '+c('<html>')+' and '+c('<meta charset="utf-8">')+' in the head.'},
+   {q:'How many attributes does this element have, and does it need a closing tag?',code:'<img src="hoodie-navy.jpg" alt="Navy hoodie with the university logo">',o:['Two attributes; no closing tag','One attribute; needs '+c('</img>'),'Two attributes; needs '+c('</img>')],a:0,why:c('src')+' and '+c('alt')+'. '+c('<img>')+' is a void element.'}
+  ]}
+ ]},
+ {id:'questions',lo:[0],remind:'Questions about structure get answered today. Questions about looks (colours, layout) wait for CSS in Week 2. Note your answer when you get it.',short:'Your questions',title:'Your questions from the preview',mins:10,blocks:[
+  {type:'text',html:'<p>Before class you noted one thing you wanted to know about the RMIT Store home page in the preview. Share it now. We will sort the questions into two groups:</p><ul><li><b>Today:</b> anything about structure, elements and links. We answer these as we go.</li><li><b>Later weeks:</b> anything about colours, layout or behaviour. CSS comes in Weeks 2 and 3, and JavaScript in Week 4.</li></ul>'},
+  {type:'note',key:'cq1',label:'My question, and the answer I got',prompt:'Write your question, then the answer once we reach it today.'}
+ ]},
+ {id:'demo',lo:[0, 1],remind:'Watch the decisions, not just the code: <b>what is this content?</b> Which heading level? Does order matter? Would a screen reader understand it?',refs:{"cats":["content_sectioning","text_content"],"els":["header","nav","main","article","h1-h6","ol","ul"]},support:[{t:'W3C HTML validator',u:'https://validator.w3.org/#validate_by_input',note:'used at the end of the demo'},{t:'Chrome DevTools: Network panel',u:'https://developer.chrome.com/docs/devtools/network',note:'Part A, if you get lost'}],short:'Demo',title:'Demo: from a request to a page',mins:30,goal:'watch, then follow along',blocks:[
+  {type:'steps',title:'Part A · 10 min · Follow along on your own laptop',items:[
+   'Open any website, then press <b>F12</b> (on a Mac, <b>Cmd + Option + I</b>) and choose the <b>Network</b> tab.',
+   'Reload the page (<b>Ctrl + R</b>). Click the first row, the one whose type is <b>document</b>.',
+   'In <b>Headers</b>, find the Request URL, the Request Method (<code>GET</code>) and the Status Code (<code>200</code>).',
+   'Open the <b>Response</b> tab. This is the HTML the server sent, exactly what you read about before class.',
+   'Change the address to a page that doesn\'t exist on the same site. Find the <code>404</code>.',
+   'Press <b>Ctrl + U</b> to view the page source and compare it with the Response tab.']},
+  {type:'steps',title:'Part B · 20 min · Watch the page being built',items:[
+   'Your lecturer builds an RMIT Store stationery page from an empty file, thinking aloud.',
+   'Before each element, the question is <b>"What is this content?"</b>, not "How should it look?"',
+   'Listen for these decisions: which heading level? Does the order matter? Where does a visitor go next? Would a screen reader understand this?',
+   'At the end, the page goes through the <a href="'+VALIDATOR+'" target="_blank" rel="noopener">W3C validator</a> with one deliberate mistake. Watch how the error is found and fixed.']},
+  {type:'reveal',btn:'Show the code we built',html:'<pre class="code"><code>'+esc(DEMO)+'</code></pre>'}
+ ]},
+ {id:'match',lo:[0],remind:'Choose by meaning, then be ready to say <b>why this element and not another</b> for two of your choices.',refs:{"cats":["content_sectioning","text_content","inline_text_semantics"]},short:'Pairs',title:'Pairs: match the content to the element',mins:10,goal:'choose and justify',blocks:[
+  {type:'text',html:'<p>With a partner, choose the best element for each piece of RMIT Store content. Then check. Be ready to explain <b>two</b> of your choices to the class: why that element, and why not another?</p>'},
+  {type:'sim',name:'cards'}
+ ]},
+ {id:'lab',lo:[1, 0],remind:'Work in order; each exercise checks your code. One <code>h1</code>, no skipped levels; sub-lists go inside an <code>li</code>; images with captions use <code>figure</code>.',refs:{"cats":["text_content","inline_text_semantics","image_and_multimedia"],"els":["h1-h6","ul","li","a","figure","figcaption","dl","time"],"deep":[["a","attributes","href for relative, absolute and same-page links"],["figure","examples","an image with a caption"]]},short:'Lab practice',title:'Learning lab practice',mins:40,goal:'from easy to harder',blocks:[
+  {type:'text',html:'<p>Work through the exercises in order. Each one checks your code. If you finish early, try the extension at the end.</p>'},
+  {type:'editor',title:'1 · Fix the heading outline',task:'<p>Turn these lines into a correct heading outline: <b>RMIT Store</b> is the page title, <b>Clothing</b> and <b>Stationery</b> are sections, and the rest are subsections.</p>',h:200,
+   start:'RMIT Store\nClothing\nHoodies\nT-shirts\nStationery\nNotebooks\n',
+   hint:'One <code>h1</code>, two <code>h2</code>, three <code>h3</code>.',
+   solution:'<h1>RMIT Store</h1>\n<h2>Clothing</h2>\n<h3>Hoodies</h3>\n<h3>T-shirts</h3>\n<h2>Stationery</h2>\n<h3>Notebooks</h3>',
+   rules:[{t:'One <h1> that says RMIT Store',f:d=>H.all(d,'h1').length===1&&/rmit store/i.test(H.txt(H.q(d,'h1')))},{t:'Two <h2> sections',f:d=>H.all(d,'h2').length===2},{t:'Three <h3> subsections',f:d=>H.all(d,'h3').length===3},{t:'Levels don\'t skip',f:d=>H.headingsInOrder(d)}]},
+  {type:'editor',title:'2 · Nested lists',task:'<p>Write the store\'s categories as a list with sub-lists: <b>Clothing</b> (Hoodies, T-shirts) and <b>Stationery</b> (Notebooks, Pens).</p>',h:220,start:'',
+   hint:'A sub-list goes <i>inside</i> an <code>li</code>, after its text: <code>&lt;li&gt;Clothing &lt;ul&gt;…&lt;/ul&gt;&lt;/li&gt;</code>.',
+   solution:'<ul>\n  <li>Clothing\n    <ul>\n      <li>Hoodies</li>\n      <li>T-shirts</li>\n    </ul>\n  </li>\n  <li>Stationery\n    <ul>\n      <li>Notebooks</li>\n      <li>Pens</li>\n    </ul>\n  </li>\n</ul>',
+   rules:[{t:'A list with two top-level items',f:d=>{const u=H.q(d,'body > ul');return u&&u.children.length===2}},{t:'Each top-level item holds its own sub-list',f:d=>H.all(d,'body > ul > li > ul').length===2},{t:'The sub-lists hold four items in total',f:d=>H.all(d,'li ul > li').length===4}]},
+  {type:'editor',title:'3 · Three kinds of link',task:'<p>Write three links: a <b>relative</b> link to <code>sale.html</code>; an <b>absolute</b> link to <code>https://www.rmit.edu.vn</code>; and a <b>same-page</b> link that jumps to a heading <code>&lt;h2 id="sizes"&gt;Sizes&lt;/h2&gt;</code>, which you also write. Every link needs text that says where it goes.</p>',h:220,start:'',
+   hint:'A same-page link uses <code>href="#sizes"</code>, matching the <code>id</code> of its target.',
+   solution:'<p><a href="sale.html">See this week\'s sale</a></p>\n<p><a href="https://www.rmit.edu.vn">Visit the RMIT Vietnam website</a></p>\n<p><a href="#sizes">Jump to the size guide</a></p>\n\n<h2 id="sizes">Sizes</h2>',
+   rules:[{t:'A relative link to sale.html',f:d=>H.q(d,'a[href="sale.html"]')},{t:'An absolute link to https://www.rmit.edu.vn',f:d=>H.q(d,'a[href^="https://www.rmit.edu.vn"]')},{t:'A same-page link to #sizes',f:d=>H.q(d,'a[href="#sizes"]')},{t:'A heading with id="sizes" exists',f:d=>H.q(d,'h2#sizes')},{t:'Every link has descriptive text',f:d=>H.all(d,'a').length>=3&&H.all(d,'a').every(a=>H.txt(a).length>4&&!/click here|^here$/i.test(H.txt(a)))}]},
+  {type:'editor',title:'4 · An image with a caption',task:'<p>Show <code>notebook.jpg</code> with alt text, and a visible caption underneath: "Recycled-paper notebook, 45,000 VND". Use the elements MDN recommends for an image with a caption.</p>',h:180,start:'',
+   hint:'Wrap the image and a <code>figcaption</code> inside a <code>figure</code>.',
+   solution:'<figure>\n  <img src="notebook.jpg" alt="A brown notebook with a red university logo">\n  <figcaption>Recycled-paper notebook, 45,000 VND</figcaption>\n</figure>',
+   rules:[{t:'A <figure> holds the image',f:d=>H.q(d,'figure img[src="notebook.jpg"]')},{t:'The image has alt text',f:d=>(H.q(d,'img')?.getAttribute('alt')||'').trim().length>3},{t:'A <figcaption> holds the caption',f:d=>/45,000/.test(H.txt(H.q(d,'figure figcaption')))}]},
+  {type:'editor',title:'5 · A product listing page',task:'<p>Build a page with a <code>header</code> (the store name), a <code>nav</code> with at least two links, a <code>main</code> holding <b>two products</b> (each its own <code>article</code> with an <code>h2</code> and a price), and a <code>footer</code>.</p>',h:260,start:'',
+   hint:'Each product is self-contained, so each is an <code>article</code>.',
+   solution:'<header>\n  <h1>RMIT Store</h1>\n</header>\n<nav>\n  <a href="index.html">Home</a>\n  <a href="clothing.html">Clothing</a>\n</nav>\n<main>\n  <article>\n    <h2>Hoodie</h2>\n    <p>650,000 VND</p>\n  </article>\n  <article>\n    <h2>Notebook</h2>\n    <p>45,000 VND</p>\n  </article>\n</main>\n<footer>\n  <p>© 2027 RMIT Store</p>\n</footer>',
+   rules:[{t:'header with an h1',f:d=>H.q(d,'header h1')},{t:'nav with at least two links',f:d=>H.all(d,'nav a').length>=2},{t:'main holds two articles',f:d=>H.all(d,'main > article').length>=2},{t:'Each article has an h2 and a price',f:d=>{const a=H.all(d,'main > article');return a.length>=2&&a.every(x=>x.querySelector('h2')&&/\d/.test(H.txt(x)))}},{t:'footer',f:d=>H.q(d,'footer')}]},
+  {type:'editor',title:'Extension · Product details',task:'<p>Write the hoodie\'s details as a <b>description list</b> (Material: 80% cotton; Made in: Vietnam; Care: machine wash cold). Then add the sentence "Sale ends 31 March 2027" with the date marked up so machines can read it.</p>',h:220,start:'',
+   hint:'Use <code>dl</code>, <code>dt</code> and <code>dd</code>, and <code>&lt;time datetime="2027-03-31"&gt;</code>.',
+   solution:'<dl>\n  <dt>Material</dt>\n  <dd>80% cotton</dd>\n  <dt>Made in</dt>\n  <dd>Vietnam</dd>\n  <dt>Care</dt>\n  <dd>Machine wash cold</dd>\n</dl>\n<p>Sale ends <time datetime="2027-03-31">31 March 2027</time>.</p>',
+   rules:[{t:'A dl with three terms',f:d=>H.all(d,'dl dt').length===3},{t:'Each term has a description',f:d=>H.all(d,'dl dd').length===3},{t:'A time element with datetime="2027-03-31"',f:d=>H.q(d,'time[datetime="2027-03-31"]')}]}
+ ]},
+ {id:'break',lo:[],remind:'Step away from the screen. Stretch, drink some water, look at something far away.',short:'Break',title:'Break',mins:10,blocks:[{type:'text',html:'<p>Stand up, stretch, refill your water. We start the apply task in ten minutes.</p>'}]},
+ {id:'apply',lo:[1, 0],remind:'Plan on paper first: draw header, nav, main, article, aside and footer, then fill each box. No <code>div</code>s, no skipped headings.',refs:{"cats":["main_root","document_metadata","content_sectioning","text_content"],"els":["html","meta","title","header","nav","main","article","aside","footer","strong"],"deep":[["img","accessibility","alt text for the product photo"]]},short:'Apply',title:'Apply: build an RMIT Store product page',mins:40,goal:'from raw content to a structured page',blocks:[
+  {type:'text',html:'<p>The store\'s marketing team has sent you the raw text for a new product page. Turn it into a complete, well-structured HTML page. You can work in VS Code or in the editor below. Either way, paste your final code into the editor to check it.</p>'},
+  {type:'raw',title:'Raw content from the marketing team',text:RAW},
+  {type:'text',html:'<div class="spec"><div class="lbl">Requirements</div><ul><li>A complete HTML document: doctype, <code>lang</code>, <code>charset</code>, and a title that includes "RMIT Store".</li><li>The store name and tagline in a <code>header</code>; the menu as links in a <code>nav</code>.</li><li>The hoodie as an <code>article</code> inside <code>main</code>, with its photo, description, price, sizes, colours and ordering steps.</li><li>Choose list types by whether the order matters. Mark "Limited edition" as important.</li><li>The pickup notice as an <code>aside</code>; contact and copyright in a <code>footer</code>.</li><li>No <code>div</code> elements, and no skipped heading levels.</li></ul></div>'},
+  {type:'editor',kind:'challenge',title:'RMIT Store product page',start:'',h:380,hint:'Plan first: draw the boxes (header, nav, main, article, aside, footer) on paper, then fill each one.',rules:applyRules,win:'Your page meets every requirement. Now get a partner to check it.'}
+ ]},
+ {id:'peer',lo:[1],remind:'Tick only what you can actually see in the code. Fix every validator error together, then give one strength and one improvement.',support:[{t:'W3C HTML validator',u:'https://validator.w3.org/#validate_by_input',note:'Validate by Direct Input'}],short:'Peer check',title:'Peer check',mins:15,goal:'checklist and validator',blocks:[
+  {type:'steps',title:'Swap laptops with your partner',items:[
+   'Go through the checklist below on your partner\'s page. Tick only what you can actually see in the code.',
+   'Copy their code into the <a href="'+VALIDATOR+'" target="_blank" rel="noopener">W3C validator</a> (Validate by Direct Input) and press <b>Check</b>.',
+   'Together, fix every error the validator reports. Warnings are worth discussing too.',
+   'Give your partner one thing that works well and one thing to improve.']},
+  {type:'selfcheck',label:'Checklist for your partner\'s page',items:applyRules.map(r=>esc(r.t))},
+  {type:'note',key:'peer1',label:'Feedback from my partner',prompt:'Write down the one thing that works well and the one thing to improve.'}
+ ]},
+ {id:'project',lo:[1],remind:'This practice site grows every session until Week 5. Today: the skeleton and the semantic structure, with no validator errors.',refs:{"cats":["main_root","document_metadata","content_sectioning"]},support:[{t:'W3C HTML validator',u:'https://validator.w3.org/#validate_by_input'}],short:'My project',title:'My project: start your practice site',mins:15,goal:'your own site for Weeks 1 to 3',blocks:[
+  {type:'text',html:'<p>Until the group project starts in Week 5, you will grow a personal practice site. Every session adds something to it. Today you create it.</p>'},
+  {type:'steps',title:'Today\'s steps',items:['Create a folder called <code>practice-site</code> and open it in VS Code.','Create <code>index.html</code> with the full skeleton.','Add a <code>header</code> with your name as the <code>h1</code>.','Add a <code>nav</code> with links to <code>index.html</code>, <code>about.html</code> and <code>projects.html</code>. Those pages can come later.','In <code>main</code>, write a short <code>article</code> introducing yourself, with at least one list.','Add a <code>footer</code>, then validate the page.']},
+  {type:'selfcheck',label:'Before you leave',items:['My practice-site folder and index.html exist','The page uses header, nav, main, article and footer','The W3C validator shows no errors']}
+ ]}
+ ],
+ sims:{
+  cards(b,x){const id=x.id();
+   const opts=['header','nav','main','article','aside','footer','h2','ul','ol','strong','img','a'];
+   const items=[['"RMIT Store" and the logo at the top of every page','header'],['Clothing · Stationery · Gifts · Sale','nav'],['The area holding all the products on this page','main'],['One product: the hoodie with its photo, price and description','article'],['"Free pickup on campus", beside the products','aside'],['Contact us · © 2027 RMIT Store','footer'],['The product name: "RMIT Vietnam Hoodie"','h2'],['Colours: navy, grey, white','ul'],['1. Choose a size 2. Pay online 3. Collect','ol'],['"Limited edition: only 200 made"','strong'],['A photo of the hoodie','img'],['"Back to all clothing"','a']];
+   x.mounts.push(()=>{const r=document.getElementById(id);r.querySelector('[data-a=check]').addEventListener('click',()=>{let n=0;r.querySelectorAll('.blk').forEach((bk,i)=>{const ok=bk.querySelector('select').value===items[i][1];if(ok)n++;bk.classList.toggle('ok',ok);bk.classList.toggle('no',!ok)});r.querySelector('.out').textContent=n===items.length?'All twelve right. Now pick two to justify aloud.':`${n} of ${items.length} right. Discuss the red ones with your partner and try again.`})});
+   return `<div class="sim" id="${id}"><div class="cards">${items.map(([t])=>`<div class="blk"><span class="t">${t}</span><select aria-label="Element for: ${esc(t)}"><option value="">Choose…</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select></div>`).join('')}</div><div class="bar"><button class="btn pri" type="button" data-a="check">Check our choices</button></div><p class="out sm" aria-live="polite"></p></div>`}
+ }
+};
+
+{
+const P=PAGE;
+const store={get(k,d){try{const v=localStorage.getItem(P.key+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(P.key+k,JSON.stringify(v))}catch(e){}}};
+const parse=code=>new DOMParser().parseFromString(code,'text/html');
+const INJECT=`<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a){e.preventDefault()}});document.addEventListener('submit',function(e){e.preventDefault();var f=e.target,q=new URLSearchParams(new FormData(f)).toString(),m=(f.getAttribute('method')||'get').toUpperCase(),u=f.getAttribute('action')||'(this page)';var d=document.getElementById('__sent');if(!d){d=document.createElement('pre');d.id='__sent';d.style.cssText='background:#fff3c4;color:#3d2c00;padding:8px;font:12px monospace;white-space:pre-wrap;border-radius:6px;margin-top:10px';document.body.appendChild(d)}d.textContent=m==='POST'?'Browser would send:\\nPOST '+u+'\\n\\n'+q:'Browser would send:\\nGET '+u+'?'+q})<\/script>`;
+const wrap=code=>(/<html|<body|<!doctype/i.test(code)?code:'<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:10px;line-height:1.5;color:#1b1b3a}</style></head><body>'+code+'</body></html>')+INJECT;
+const setFrame=(f,code)=>{f.srcdoc=wrap(code)};
+let uid=0;const mounts=[];
+const ctx={esc,c,H,store,parse,setFrame,mounts,id:()=>'k'+(uid++)};
+
+const B={
+ text:b=>`<div class="prose">${b.html}</div>`,
+ tip:b=>`<div class="tip"><b>${b.t||'Tip:'}</b> ${b.html}</div>`,
+ code:b=>`${b.label?`<div class="lbl">${b.label}</div>`:''}<pre class="code"><code>${esc(b.code)}</code></pre>`,
+ read:b=>`<div class="read"><div class="lbl">Read on MDN${b.mins?` · about ${b.mins} min`:''}</div><ul>${b.items.map(i=>`<li><a href="${i.u}" target="_blank" rel="noopener">${esc(i.t)}</a>${i.note?` <span>— ${i.note}</span>`:''}</li>`).join('')}</ul></div>`,
+ example:b=>{const id=ctx.id();mounts.push(()=>setFrame(document.getElementById(id),b.code));
+  return `<div class="ex"><div class="lbl">Example${b.title?': '+b.title:''}</div><div class="split"><pre class="code"><code>${esc(b.code)}</code></pre><iframe id="${id}" title="Example preview" sandbox="allow-scripts allow-forms" style="min-height:${b.h||240}px"></iframe></div>${b.note?`<div class="prose" style="margin-top:8px"><p>${b.note}</p></div>`:''}</div>`},
+ preview:b=>{const id=ctx.id();mounts.push(()=>setFrame(document.getElementById(id),b.code));
+  return `<div class="ex"><div class="lbl">${b.title}</div><iframe id="${id}" title="${esc(b.title)}" sandbox="allow-scripts allow-forms" style="min-height:${b.h||420}px"></iframe></div>`},
+ note:b=>{const id=ctx.id();mounts.push(()=>{const t=document.getElementById(id),btn=document.getElementById(id+'b');t.value=store.get('note'+b.key,'');t.addEventListener('input',()=>store.set('note'+b.key,t.value));btn.addEventListener('click',()=>{try{navigator.clipboard.writeText(t.value).then(()=>{btn.textContent='Copied'},()=>{btn.textContent='Select and copy the text instead'})}catch(e){btn.textContent='Select and copy the text instead'}})});
+  return `<div class="note"><div class="lbl">${b.label||'Your note'}</div><div class="prose"><p>${b.prompt}</p></div><textarea id="${id}" aria-label="${esc(b.label||'Your note')}" placeholder="${esc(b.ph||'')}"></textarea><div class="bar"><button class="btn" id="${id}b" type="button">Copy my note</button></div></div>`},
+ editor:b=>{const id=ctx.id();const kind=b.kind||'exercise';mounts.push(()=>mountEditor(id,b));
+  const sol=b.solution||(kind==='repeat'?b.target:'');
+  return `<div class="ed ${kind}" id="${id}"><div class="edhead"><span class="badge">${{repeat:'Repeat after me',exercise:'Try it',challenge:'Challenge'}[kind]}${b.title?' · '+b.title:''}</span><span class="done" hidden>✓ Done</span></div>
+  <div class="prose">${b.task}</div>
+  ${b.target?`<div class="lbl">Type this yourself (pasting is switched off here)</div><pre class="code"><code>${esc(b.target)}</code></pre><div class="lbl">Your code</div>`:''}
+  <div class="split"><textarea spellcheck="false" autocapitalize="off" aria-label="Code editor" style="min-height:${b.h||240}px">${esc(b.start||'')}</textarea><iframe title="Live preview" sandbox="allow-scripts allow-forms" style="min-height:${b.h||240}px"></iframe></div>
+  <div class="bar"><button class="btn pri" type="button" data-a="check">Check my code</button>${b.hint?'<button class="btn" type="button" data-a="hint">Hint</button>':''}${sol&&kind!=='repeat'?'<button class="btn" type="button" data-a="sol">Show a solution</button>':''}<button class="btn ghost" type="button" data-a="reset">Reset</button></div>
+  <div class="hintbox" hidden>${b.hint||''}</div><ul class="res" aria-live="polite"></ul>
+  ${sol&&kind!=='repeat'?`<pre class="code sol" hidden><code>${esc(sol)}</code></pre>`:''}</div>`},
+ quiz:b=>{const id=ctx.id();mounts.push(()=>mountQuiz(id,b));
+  return `<div class="quiz" id="${id}"><div class="edhead"><span class="badge">${b.title||'Quick check'}</span><span class="score" aria-live="polite"></span></div>${b.qs.map((q,i)=>`<fieldset class="qq"><legend>${i+1}. ${q.q}</legend>${q.code?`<pre class="code"><code>${esc(q.code)}</code></pre>`:''}${q.o.map((o,j)=>`<label class="opt"><input type="radio" name="${id}_${i}" value="${j}"><span>${o}</span></label>`).join('')}<p class="fb" hidden></p></fieldset>`).join('')}</div>`},
+ sim:b=>P.sims[b.name](b,ctx),
+ steps:b=>`<div class="ex"><div class="lbl">${b.title||'Follow along'}</div><ol class="fsteps">${b.items.map(i=>`<li>${i}</li>`).join('')}</ol></div>`,
+ raw:b=>{const id=ctx.id();mounts.push(()=>{const btn=document.getElementById(id+'b');btn.addEventListener('click',()=>{try{navigator.clipboard.writeText(b.text).then(()=>{btn.textContent='Copied'},()=>{btn.textContent='Select and copy the text instead'})}catch(e){btn.textContent='Select and copy the text instead'}})});
+  return `<div class="ex"><div class="lbl">${b.title||'Raw content'}</div><pre class="code rawtxt" id="${id}"><code>${esc(b.text)}</code></pre><div class="bar"><button class="btn" type="button" id="${id}b">Copy the raw content</button></div></div>`},
+ reveal:b=>{const id=ctx.id();mounts.push(()=>{const btn=document.getElementById(id+'b'),box=document.getElementById(id);btn.addEventListener('click',()=>{box.hidden=!box.hidden;btn.textContent=box.hidden?b.btn:'Hide'})});
+  return `<div class="bar"><button class="btn" type="button" id="${id}b">${b.btn}</button></div><div id="${id}" hidden style="margin-top:10px">${b.html}</div>`},
+ selfcheck:b=>{const id=ctx.id();mounts.push(()=>{document.querySelectorAll('#'+id+' input').forEach((x,i)=>{x.checked=store.get('sc'+id+i,false);x.addEventListener('change',()=>store.set('sc'+id+i,x.checked))})});
+  return `<div class="selfc" id="${id}"><div class="lbl">${b.label||'Before class, can you…'}</div>${b.items.map(t=>`<label><input type="checkbox"><span>${t}</span></label>`).join('')}</div>`}
+};
+
+function markDone(r){r.querySelector('.done').hidden=false}
+function mountEditor(id,b){
+ const r=document.getElementById(id),ta=r.querySelector('textarea'),fr=r.querySelector('iframe'),res=r.querySelector('.res');
+ const saved=store.get('ed'+id,null);if(saved!=null)ta.value=saved;
+ let t;const upd=()=>{clearTimeout(t);t=setTimeout(()=>{setFrame(fr,ta.value);store.set('ed'+id,ta.value)},300)};
+ ta.addEventListener('input',upd);
+ ta.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');upd()}});
+ if(b.kind==='repeat'){ta.addEventListener('paste',e=>{e.preventDefault();res.innerHTML='<li class="info">Type it rather than paste. Your fingers learn the syntax.</li>'});ta.addEventListener('drop',e=>e.preventDefault())}
+ setFrame(fr,ta.value);if(store.get('done'+id,false))markDone(r);
+ r.querySelector('.bar').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;const a=btn.dataset.a;
+  if(a==='check'){const d=parse(ta.value);const out=b.rules.map(x=>{let ok=false;try{ok=!!x.f(d,ta.value)}catch(_){}return{ok,t:x.t}});const all=out.every(o=>o.ok);
+   res.innerHTML=out.map(o=>`<li class="${o.ok?'ok':'no'}">${o.ok?'✓':'✗'} ${esc(o.t)}</li>`).join('')+(all?`<li class="win">${esc(b.win||'All checks passed. Nice work!')}</li>`:'');
+   if(all){store.set('done'+id,true);markDone(r)}}
+  if(a==='hint'){const h=r.querySelector('.hintbox');h.hidden=!h.hidden}
+  if(a==='sol'){const s=r.querySelector('.sol');s.hidden=!s.hidden;btn.textContent=s.hidden?'Show a solution':'Hide the solution'}
+  if(a==='reset'){ta.value=b.start||'';setFrame(fr,ta.value);store.set('ed'+id,null);res.innerHTML=''}
+ });
+}
+function mountQuiz(id,b){
+ const r=document.getElementById(id),sc=r.querySelector('.score');const first={};
+ const show=()=>{const n=Object.keys(first).length;const right=Object.values(first).filter(Boolean).length;sc.textContent=n?`${right} of ${b.qs.length} right on the first try`:''};
+ r.querySelectorAll('.qq').forEach((fs,i)=>{const q=b.qs[i],fb=fs.querySelector('.fb');
+  fs.addEventListener('change',e=>{const v=+e.target.value,ok=v===q.a;if(!(i in first))first[i]=ok;
+   fs.querySelectorAll('.opt').forEach((l,j)=>{l.classList.remove('right','wrong');if(j===v)l.classList.add(ok?'right':'wrong')});
+   fb.hidden=false;fb.innerHTML=ok?'<b style="color:var(--ok)">Correct.</b> '+q.why:'<b style="color:var(--no)">Not quite.</b> '+(q.nudge||'Have another look and try again.');show()})});
+}
+
+const total=P.sections.reduce((a,s)=>a+s.mins,0);
+const fmt=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+const clockOf=i=>{const st=P.sections.slice(0,i).reduce((a,s)=>a+s.mins,0);return fmt(st)+'–'+fmt(st+P.sections[i].mins)};
+const app=document.getElementById('app');
+app.innerHTML=`<header class="headbar"><div class="hb-in wb-hb">
+<div class="hb-l"><a class="brand" href="../../index.html" title="Back to the course overview"><span class="mark">WPS</span><span class="wb-crumb">${P.kicker.split(' · ').slice(1).join(' · ')}</span><span class="sr">COSC3060 Web Programming Studio, back to the course overview</span></a></div>
+<div class="prog"><ol class="psteps" id="wb-steps" aria-label="Topics on this page and your progress"></ol><span id="wb-now"></span><span class="pt"></span></div></div></header>
+<main id="top"><section class="band top"><div class="wrap"><div class="kick">${P.kicker}</div><h1>${P.title}</h1><p>${P.intro}</p>
+<ul class="goals">${(P.facts||[`About ${total} minutes`,`${P.sections.length} short parts`,'Work at your own pace; your progress is saved in this browser']).map(f=>`<li>${f}</li>`).join('')}</ul>
+<div class="lbl">${P.outLabel||'By the end of this preparation you can'}</div><ol class="outcomes">${P.outcomes.map(o=>`<li>${o}</li>`).join('')}</ol></div></section>
+<div class="wb wb-grid"><aside class="wb-rail wb-left" id="wb-left" aria-label="Parts and progress"></aside><div class="wb-main"><nav class="toc" aria-label="Parts">${P.sections.map((s,i)=>`<a href="#${s.id}" data-s="${s.id}">${i+1}. ${s.short||s.title}</a>`).join('')}</nav>
+${P.sections.map((s,i)=>`<section class="sec" id="${s.id}"><div class="sh"><span class="n">${i+1}</span><div><h2>${s.title}</h2><div class="sm">${P.clock?clockOf(i)+' · '+s.mins+' min':'About '+s.mins+' min'}${s.goal?' · '+s.goal:''}</div>${s.lo&&s.lo.length?`<div class="lo-chips" aria-label="Learning outcomes this part builds">${s.lo.map(i=>`<span class="lo-chip" title="${esc(P.outcomes[i].replace(/<[^>]+>/g,''))}">Outcome ${i+1}</span>`).join('')}</div>`:''}</div></div>${s.blocks.map(bl=>B[bl.type](bl)).join('')}<button class="btn secdone" type="button" data-s="${s.id}">Mark this part done</button></section>`).join('')}
+</div><aside class="wb-rail wb-right" id="wb-right" aria-label="Reminders, support reading and learning outcomes"></aside></div></main>
+<footer class="foot"><div class="f-base"><div class="wrap"><span>${P.footer}</span><a href="#top">Back to top ↑</a></div></div></footer>`;
+mounts.forEach(f=>f());
+const prog=()=>{const done=P.sections.filter(s=>store.get('sec'+s.id,false));
+ document.querySelector('.pt').textContent=`${done.length} of ${P.sections.length} parts done`;
+ P.sections.forEach(s=>{const on=store.get('sec'+s.id,false);document.querySelector(`.toc a[data-s="${s.id}"]`).classList.toggle('done',on);const b=document.querySelector(`.secdone[data-s="${s.id}"]`);b.classList.toggle('on',on);b.textContent=on?'✓ Done — click to undo':'Mark this part done'})};
+document.querySelectorAll('.secdone').forEach(b=>b.addEventListener('click',()=>{store.set('sec'+b.dataset.s,!store.get('sec'+b.dataset.s,false));prog()}));
+prog();
+if(window.WB)WB.init(P,store);
+}
+
+</script>
+</body>
+</html>

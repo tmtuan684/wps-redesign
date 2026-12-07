@@ -1,0 +1,401 @@
+/* Pre-class workbook pages (wk01/inclass/*.html and later weeks).
+   Load AFTER style.css: it reuses that file's tokens (RMIT navy/red, glass, light/dark),
+   the head bar, the navy hero card (.band.top) and the footer (.foot).
+   This file adds only the workbook parts: progress, parts, editors, quizzes and simulations. */
+:root{
+--ok:light-dark(#1d7a46,#6fd39b);--okbg:light-dark(rgba(29,122,70,.10),rgba(111,211,155,.14));--okline:light-dark(rgba(29,122,70,.35),rgba(111,211,155,.35));
+--no:light-dark(#b3261e,#ff8a80);--nobg:light-dark(rgba(179,38,30,.08),rgba(255,138,128,.14));--noline:light-dark(rgba(179,38,30,.30),rgba(255,138,128,.35));
+--warn:light-dark(#6b4e00,#ffd77a);--warnbg:light-dark(rgba(255,196,0,.16),rgba(255,196,0,.12));
+--code:#0b0b33;--code-ink:#ececf6;
+--field:light-dark(rgba(255,255,255,.82),rgba(1,1,47,.55));--field-line:light-dark(rgba(0,0,84,.18),rgba(255,255,255,.16));
+--tint:light-dark(rgba(0,0,84,.05),rgba(255,255,255,.05));
+--accent:light-dark(#A2001C,#ff8a9c);--navyink:light-dark(#1d2a9e,#aab4ff)}
+
+/* head bar: brand back to the overview, then the progress bar */
+.headbar .wb-hb{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"l t"}
+.wb-crumb{color:var(--soft);font-size:14px}
+.prog{grid-area:t;display:flex;align-items:center;gap:12px}
+/* topic bar: one continuous bar split into topics, each name above its stretch.
+   Done topics show their own slice of one long navy -> violet -> red gradient
+   (workbook.js sets --i and --n on each topic), so the colour flows smoothly from one topic into the next. */
+.psteps{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;list-style:none;margin:0;padding:0;
+ --g1:light-dark(#1f1f8a,#7d7dff);--g2:light-dark(#7b1fa2,#c77dff);--g3:var(--red)}
+.psteps a{display:grid;gap:3px;text-decoration:none;color:var(--soft);padding-top:1px}
+.ps-t{font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;padding:0 3px}
+.ps-bar{position:relative;height:7px;background:var(--tint);border-block:1px solid var(--glass-edge)}
+.psteps li:first-child .ps-bar{border-radius:999px 0 0 999px;border-left:1px solid var(--glass-edge)}
+.psteps li:last-child .ps-bar{border-radius:0 999px 999px 0;border-right:1px solid var(--glass-edge)}
+.psteps .is-done .ps-bar{border-color:transparent;
+ background:linear-gradient(90deg,var(--g1),var(--g2) 55%,var(--g3)) calc(var(--i) / (var(--n) - 1) * 100%) 0 / calc(var(--n) * 100%) 100% no-repeat}
+/* a done topic followed by one not yet done fades out, so the edge of what you know is soft, not a hard step */
+.psteps .is-done:has(+ li:not(.is-done)) .ps-bar{-webkit-mask:linear-gradient(90deg,#000 70%,rgba(0,0,0,.35));mask:linear-gradient(90deg,#000 70%,rgba(0,0,0,.35))}
+.psteps a:hover{color:var(--red)}
+.psteps a:hover .ps-bar{filter:brightness(1.15)}
+.psteps .is-done .ps-t{color:var(--ok)}
+.psteps .is-cur .ps-t{color:var(--head);font-weight:600}
+/* where you are: a small marker under the bar, so the bar itself stays unbroken */
+.psteps .is-cur .ps-bar::after{content:"";position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);
+ border:5px solid transparent;border-top:0;border-bottom:5px solid var(--red)}
+.psteps a:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:4px}
+/* small screens: names don't fit, so show the current topic beside the count instead */
+#wb-now{display:none}
+@media(max-width:900px){.ps-t{display:none}.psteps{align-self:center}#wb-now{display:inline;color:var(--head);font-weight:600}}
+.prog>span{font-size:14px;color:var(--soft);white-space:nowrap}
+@media(max-width:1300px){.wb-crumb{display:none}} /* the topic names need the room; the hero already says which week and session */
+
+/* hero (the navy glass card comes from style.css) */
+.top .kick{font-size:14.5px;opacity:.85;margin-bottom:6px}
+.top .lbl{color:#ff8a9c}
+.outcomes{margin:6px 0 0;padding-left:20px}
+.outcomes li{margin:3px 0}
+.top code{background:rgba(255,255,255,.14);color:#fff;padding:1px 5px;border-radius:4px}
+
+/* page column */
+.wb{max-width:calc(1140px + 2*max(5vw,16px));margin:0 auto;padding:0 max(5vw,16px)}
+a{color:var(--accent)}
+code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,monospace}
+p code,li code,legend code,span code,.prose code{background:var(--tint);padding:1px 5px;border-radius:4px;font-size:.9em;overflow-wrap:anywhere}
+
+/* jump chips */
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.toc a{flex:none;text-decoration:none;color:var(--head);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:500;
+ background:linear-gradient(135deg,var(--glass-hi) 0%,transparent 40%),var(--glass);border:1px solid var(--glass-edge);
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.toc a:hover{color:var(--red)}
+.toc a.done{background:var(--okbg);border-color:var(--okline);color:var(--ok)}
+.toc a.done::before{content:"✓ "}
+
+/* each part: a glass card like the session cards on the overview */
+.sec{border-radius:22px;padding:clamp(18px,3vw,30px);margin:22px 0;
+ background:linear-gradient(135deg,var(--glass-hi) 0%,transparent 38%),var(--glass);
+ -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+ border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-hi),0 12px 36px -16px var(--glass-shadow)}
+.sh{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}
+.sh .n{flex:none;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:600;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.sh h2{font-size:clamp(22px,3vw,28px);line-height:1.15;margin:2px 0 2px}
+.sm{font-size:14px;color:var(--soft)}
+.prose p{margin:0 0 10px;max-width:72ch}
+.prose ul{margin:0 0 10px;padding-left:22px}
+.lbl{font-size:13px;font-weight:600;color:var(--red);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.read{background:var(--redsoft);border-radius:14px;padding:4px 16px 10px;margin:14px 0}
+.read ul{margin:0;padding-left:18px}.read li{margin:4px 0}.read span{color:var(--soft);font-size:15px}
+pre.code{background:var(--code);color:var(--code-ink);border-radius:12px;padding:12px 14px;margin:0;overflow-x:auto;font-size:14px;line-height:1.5;
+ border:1px solid light-dark(transparent,rgba(255,255,255,.08))}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+iframe{width:100%;min-height:240px;border:1px solid var(--line);border-radius:12px;background:#fff}
+textarea{width:100%;min-height:240px;resize:vertical;border:1px solid var(--field-line);border-radius:12px;padding:12px;font-size:14.5px;line-height:1.5;background:var(--field);color:var(--ink);tab-size:2}
+textarea:focus,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.ex,.ed,.quiz,.sim,.note,.selfc{margin:18px 0;border-top:1px dashed var(--line);padding-top:14px}
+.note{font-size:inherit;color:inherit} /* style.css uses .note for small print */
+.note p{margin:0 0 8px}
+.note textarea{min-height:90px}
+.edhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+
+/* badges follow the four-step colours on the overview */
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:3px 11px;border-radius:999px;background:var(--redsoft);color:var(--red)}
+.ed.repeat .badge{background:var(--tint);color:var(--navyink)}
+.ed.challenge .badge{background:var(--ink2);color:var(--bg)}
+.quiz .badge{background:var(--panel);color:var(--head);border:1px solid var(--glass-edge)}
+.done{color:var(--ok);font-weight:600;font-size:14px}
+
+/* buttons */
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{font:inherit;font-size:15px;min-height:42px;padding:8px 16px;border-radius:999px;cursor:pointer;color:var(--head);
+ background:linear-gradient(180deg,var(--glass-hi),transparent 70%),var(--glass);border:1px solid var(--field-line)}
+.btn.pri{background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 60%),var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--soft)}
+.btn:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.secdone{margin-top:16px}
+.secdone.on{background:var(--okbg);border-color:var(--okline);color:var(--ok)}
+
+/* check results */
+.res{list-style:none;padding:0;margin:10px 0 0}
+.res li{padding:5px 10px;border-radius:8px;margin:3px 0;font-size:15px}
+.res .ok{background:var(--okbg);color:var(--ok)}.res .no{background:var(--nobg);color:var(--no)}
+.res .win{background:var(--ok);color:var(--bg);font-weight:600}.res .info{background:var(--warnbg);color:var(--warn)}
+.hintbox{background:var(--warnbg);color:var(--ink);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:15.5px}
+pre.sol{margin-top:10px}
+
+/* quiz */
+.qq{border:0;padding:0;margin:0 0 16px}
+.qq legend{font-weight:600;margin-bottom:6px;padding:0}
+.qq pre.code{margin:4px 0 8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border:1px solid var(--line);border-radius:10px;margin:5px 0;cursor:pointer;background:var(--panel)}
+.opt:hover{border-color:var(--field-line)}
+.opt input{margin-top:5px;accent-color:var(--red)}
+.opt.right{background:var(--okbg);border-color:var(--okline)}.opt.wrong{background:var(--nobg);border-color:var(--noline)}
+.fb{margin:6px 0 0;font-size:15.5px}
+.score{font-size:14px;color:var(--soft)}
+.tip{background:var(--tint);border-left:4px solid var(--ink2);border-radius:8px;padding:10px 14px;margin:14px 0;font-size:15.5px}
+.selfc label{display:flex;gap:10px;padding:6px 0;align-items:flex-start}
+.selfc input{margin-top:6px;width:18px;height:18px;accent-color:var(--red)}
+
+/* DOM tree view */
+.tree,.tree ul{list-style:none;margin:0;padding-left:18px;font-family:"JetBrains Mono",monospace;font-size:13.5px}
+.tree{padding-left:0}
+.tree li{position:relative;padding:1px 0 1px 12px;border-left:1px solid var(--field-line)}
+.tree li::before{content:"";position:absolute;left:0;top:12px;width:9px;border-top:1px solid var(--field-line)}
+.tree .tg{color:var(--accent);font-weight:600}.tree .at{color:var(--navyink)}.tree .tx{color:var(--soft);font-style:italic}
+.treebox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--field);max-height:420px;overflow:auto}
+
+/* simulations */
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0}
+.lane{border:2px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;font-weight:600;transition:all .25s;background:var(--panel);color:var(--head)}
+.lane small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.lane.on{border-color:var(--red);background:var(--redsoft);box-shadow:0 6px 16px -10px rgba(230,0,40,.6)}
+.dir{text-align:center;font-weight:600;color:var(--red);min-height:24px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:120px}
+.panel h4{margin:0 0 4px;font-size:17px;color:var(--head)}
+.toggles{display:flex;flex-wrap:wrap;gap:16px;margin:8px 0}
+.toggles label{display:flex;gap:8px;align-items:center;font-weight:600}
+.toggles input{width:18px;height:18px;accent-color:var(--red)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.tri .cap{font-size:13.5px;font-weight:600;margin-bottom:4px}
+.tri pre.code{font-size:12.5px;min-height:150px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tri .off{opacity:.35}
+.anat{font-family:"JetBrains Mono",monospace;font-size:clamp(15px,2.4vw,20px);background:var(--code);color:var(--code-ink);border-radius:12px;padding:16px;margin:8px 0;overflow-x:auto;white-space:pre}
+.anat span{cursor:pointer;border-radius:4px;padding:1px 0;transition:background .15s}
+.anat span.hl{background:var(--red);color:#fff}
+.anat-ex{min-height:70px}
+.wire{border:2px dashed var(--field-line);border-radius:12px;padding:10px;display:grid;gap:8px;background:var(--tint)}
+.blk{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--field);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.blk .t{font-size:14.5px;flex:1 1 180px}
+select,.simform input{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--field-line)}
+.blk select{font-size:15px;min-height:40px;border-radius:8px;padding:4px 8px}
+.blk.ok{border-color:var(--okline);background:var(--okbg)}.blk.no{border-color:var(--noline);background:var(--nobg)}
+.mainbox{border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:8px;background:var(--panel)}
+.mainrow{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.simform{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.simform label{display:grid;gap:4px;font-size:15px}
+.simform input,.simform select{font-size:16px;padding:8px;border-radius:8px;min-height:42px}
+.simform fieldset{border:1px solid var(--line);border-radius:10px}
+.simform fieldset label{display:inline-flex;gap:6px;margin-right:12px}
+.simform fieldset input{min-height:auto;accent-color:var(--red)}
+.wire2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+pre.sent{overflow-wrap:anywhere;background:var(--warnbg);color:var(--warn);border-radius:12px;padding:12px;white-space:pre-wrap;min-height:90px;margin:0;font-size:14px}
+
+/* footer line under the parts */
+.foot .f-base a{color:#fff}
+@media(max-width:700px){.split,.tri,.wire2,.mainrow{grid-template-columns:minmax(0,1fr)}.lanes{gap:6px}.lane{padding:10px 4px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- side panes (wide screens) ----------
+   Left: the parts, where you are and what is done. Right: reminder, support reading, outcome growth.
+   The cards reuse .rail-card from style.css. Filled in by workbook.js. */
+.wb-rail{display:none}
+.lo-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lo-chip{font-size:12px;font-weight:600;padding:1px 9px;border-radius:999px;background:var(--tint);color:var(--navyink);border:1px solid var(--glass-edge)}
+ol.outcomes{padding-left:22px}
+@media(min-width:1240px){
+ .wb.wb-grid{max-width:1680px;display:grid;grid-template-columns:240px minmax(0,1fr) 270px;gap:clamp(18px,2vw,32px);align-items:start;padding-inline:clamp(16px,2vw,32px)}
+ .wb-rail{display:block;position:sticky;top:calc(var(--hb,56px) + 18px);margin-top:22px;max-height:calc(100vh - var(--hb,56px) - 36px);overflow:auto;scrollbar-width:thin}
+ .wb-right{display:grid;gap:14px}
+ .wb-grid .toc{display:none} /* the left pane replaces the jump chips */
+ .wb-main>.sec:first-child{margin-top:22px}}
+
+/* left: the path */
+.wb-nav h3{margin-bottom:2px}
+.wb-left-time{margin:0 0 10px!important;font-size:12.5px}
+.wb-nav ol{position:relative;display:grid;gap:2px}
+.wb-nav ol::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.wb-nav a{display:flex;gap:10px;align-items:flex-start;padding:6px 6px;border-radius:10px;color:var(--ink)!important;font-weight:500!important;text-decoration:none!important;position:relative}
+.wb-nav a:hover{background:var(--tint)}
+.wb-dot{flex:none;width:18px;height:18px;margin:1px 0 0 5px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:700;
+ background:var(--bg);color:var(--soft);border:2px solid var(--field-line);box-sizing:content-box}
+.wb-t{display:grid;font-size:13.5px;line-height:1.3}
+.wb-t em{font-style:normal;font-size:11.5px;color:var(--soft);font-weight:400}
+.wb-nav li.is-done .wb-dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.wb-nav li.is-cur a{background:var(--redsoft)}
+.wb-nav li.is-cur .wb-dot{border-color:var(--red);background:var(--red);color:#fff;box-shadow:0 0 0 3px var(--redsoft)}
+.wb-nav li.is-cur.is-done .wb-dot{background:var(--ok);border-color:var(--red)}
+.wb-nav li.is-cur .wb-t{color:var(--head);font-weight:600}
+.wb-nav li.is-cur em{color:var(--red)}
+
+/* right: reminder and reading */
+.wb-remind p{color:var(--ink)!important}
+.rail-card h4{margin:12px 0 6px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.wb-reads li{padding:6px 0;border-top:1px dashed var(--line)}
+.wb-reads li:first-child{border-top:0}
+.wb-reads a{display:block;font-weight:600}
+.wb-reads span{display:block;color:var(--soft);font-size:12px;margin-top:2px}
+
+/* right: outcome growth */
+.wb-growth ol{display:grid;gap:9px}
+.wb-growth li{padding:4px 6px;margin:0 -6px;border-radius:8px}
+.wb-growth li.is-now{background:var(--redsoft)}
+.wb-lo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px;align-items:baseline;font-size:12.5px;line-height:1.3}
+.wb-lo b{font-size:11px;color:var(--navyink);background:var(--tint);border-radius:999px;padding:0 6px}
+.wb-lo em{font-style:normal;font-weight:600;color:var(--head);font-size:12px}
+.wb-bar{height:6px;margin-top:5px;border-radius:999px;background:var(--tint);border:1px solid var(--glass-edge);overflow:hidden}
+.wb-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,light-dark(var(--navy),#6c6cff),var(--red));transition:width .5s ease}
+.wb-growth li.is-now .wb-lo b{background:var(--red);color:#fff}
+.wb-key{display:flex;gap:6px;align-items:center;font-size:12px!important;margin:12px 0 0!important}
+.wb-swatch{width:12px;height:12px;border-radius:3px;background:var(--redsoft);border:1px solid var(--red)}
+/* on wide screens the hero card spans the same width as the three columns */
+@media(min-width:1240px){.band.top{padding-inline:clamp(16px,2vw,32px)}.band.top .wrap{max-width:1616px}}
+/* the hero's outline and outcomes live in the side panes while they show */
+@media(min-width:1240px){.wb-rails .band.top .goals,.wb-rails .band.top .lbl,.wb-rails .band.top ol.outcomes{display:none}}
+.wb-outline{margin-bottom:14px}
+.wb-outline ul{display:grid;gap:6px;margin-top:6px}
+.wb-outline li{font-size:13px;line-height:1.35;padding:6px 10px;border-radius:10px;background:var(--tint);border:1px solid var(--glass-edge);color:var(--ink)}
+.wb-growth h3{font-size:15px;line-height:1.3}
+.wb-lo span{color:var(--ink)}
+.wb-lo code{font-size:11.5px!important;padding:0 3px}
+/* lighter red for small labels so they stay readable on dark navy */
+.wb-rail .rail-card small,.wb-nav li.is-cur em,.wb-reads a{color:var(--accent)}
+
+/* "Look it up": links into the MDN HTML elements reference, at the end of each part and in the right pane */
+.refs{margin:18px 0 0;padding:14px 16px;border-radius:14px;background:var(--tint);border:1px solid var(--glass-edge)}
+.refs .lbl{margin-top:0}
+.refs p{margin:6px 0;font-size:15px;max-width:none}
+.refs b{color:var(--head);font-weight:600}
+.ref-els{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.ref-el{text-decoration:none;border-radius:8px;padding:3px 8px;background:var(--field);border:1px solid var(--field-line)}
+.ref-el code{background:none!important;padding:0!important;font-size:13px!important;color:var(--accent)}
+.ref-el:hover{border-color:var(--red)}
+.ref-deep{margin:4px 0 0;padding-left:18px;font-size:15px}
+.ref-deep li{margin:3px 0}
+.ref-deep span,.wb-reads li>span{color:var(--soft)}
+.ref-deep span::before{content:" — "}
+.ref-deep code,.wb-reads code{font-size:.9em}
+.wb-right .ref-els{gap:4px}
+.wb-right .ref-el{padding:1px 6px}
+.wb-right .ref-el code{font-size:11.5px!important}
+.wb-right .ref-cats{margin:8px 0 0!important;font-size:12px}
+.wb-right .ref-cats a{font-weight:500}
+
+/* ---------- in-class blocks ---------- */
+/* follow-along steps: numbered red markers, like the four steps on the overview */
+ol.fsteps{list-style:none;margin:6px 0 0;padding:0;counter-reset:fs;display:grid;gap:8px}
+ol.fsteps li{counter-increment:fs;position:relative;padding:8px 12px 8px 44px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+ol.fsteps li::before{content:counter(fs);position:absolute;left:10px;top:8px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+ background:var(--red);color:#fff;font-size:12.5px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+/* raw content from "the client": plain text, not code */
+pre.rawtxt{white-space:pre-wrap;background:var(--field);color:var(--ink);border:1px dashed var(--field-line);font-size:13.5px}
+/* a specification or requirements card */
+.spec{background:var(--redsoft);border-left:4px solid var(--red);border-radius:12px;padding:12px 16px 4px;margin:12px 0}
+.spec .lbl{margin-top:2px;color:var(--accent)}
+.spec ul{margin:0 0 8px;padding-left:20px}
+.spec li{margin:3px 0}
+/* pair activity: one card per piece of content */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.cards .blk{flex-direction:column;align-items:stretch;border-radius:12px}
+.cards .blk .t{flex:1 1 auto}
+.cards .blk select{width:100%}
+/* links in the side panes: lighter red in dark mode */
+.wb-rail .rail-card a{color:var(--accent)}
+
+/* ---------- progress bar inside a page (the task page embedded in a post-class lab) ---------- */
+.wb-inprog{display:flex;align-items:center;gap:12px;margin:20px 0 4px}
+.wb-inprog .track{flex:1;height:8px;background:var(--tint);border:1px solid var(--glass-edge);border-radius:999px;overflow:hidden}
+.wb-inprog .fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,light-dark(#1f1f8a,#7d7dff),light-dark(#7b1fa2,#c77dff) 55%,var(--red));transition:width .4s}
+.wb-end{margin:10px 0 0}
+
+/* ---------- post-class learning lab (wk01/postclass) ----------
+   Tabs (task, README, elements, playground, apply) over one glass card per tab.
+   Scoped to .lab, because .ex and .quiz mean something else in the workbook pages. */
+/* head bar: brand | lab tabs | lab name and badge */
+.headbar .lab-hb-in{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"l t r"}
+.lab-tabs{grid-area:t;display:flex;gap:0;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-self:center;max-width:100%}
+.lab-tabs .tab{flex:none;cursor:pointer;padding:8px 12px;font-size:14.5px;font-weight:600;color:var(--head);white-space:nowrap;box-shadow:inset 0 -2px 0 transparent}
+.lab-tabs .tab .dim{font-weight:400;color:var(--soft)}
+.lab-tabs .tab:hover{color:var(--red)}
+.lab-tabs .tab.active{color:var(--red);box-shadow:inset 0 -2px 0 var(--red)}
+.lab-tabs .tab.active .dim{color:var(--red);opacity:.7}
+.lab-tabs .tab .cnt{margin-left:6px;color:var(--ok);font-size:12px}
+.lab-tabs .tab:focus-visible{outline:2px solid var(--red);outline-offset:-2px;border-radius:6px}
+.lab-hb{grid-area:r;justify-self:end;display:flex;align-items:center;gap:10px;min-width:0}
+.lab-name{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--soft);white-space:nowrap}
+.lab-badge{flex:none;font-size:12px;font-weight:600;color:var(--red);border:1px solid var(--red);border-radius:999px;padding:2px 10px}
+@media(max-width:1500px){.lab-name{display:none}} /* the tabs need the room */
+@media(max-width:900px){.headbar .lab-hb-in{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"l r" "t t";row-gap:4px}.lab-tabs{justify-self:stretch}}
+@media(max-width:640px){.lab-tabs .tab{padding:6px 9px;font-size:13.5px}.lab-tabs .tab .dim{display:none}}
+.lab{max-width:calc(1140px + 2*max(5vw,16px));margin:0 auto;padding:clamp(20px,3vw,36px) max(5vw,16px) 0}
+.lab .pane{display:none;border-radius:24px;padding:clamp(20px,3vw,36px);
+ background:linear-gradient(135deg,var(--glass-hi) 0%,transparent 38%),var(--glass);
+ -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+ border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-hi),0 12px 36px -16px var(--glass-shadow)}
+.lab .pane.active{display:block}
+.lab #pane-task{padding:clamp(12px,2vw,20px)} /* the task page brings its own hero card */
+.lab #pane-task>.hero,.lab #pane-task>.sub{display:none}
+.lab h1.hero{font-family:Cinzel,Georgia,serif;font-size:clamp(28px,4vw,40px);color:var(--head);margin:0 0 6px}
+.lab h1.hero span{color:var(--red)}
+.lab .sub{color:var(--soft);margin:0 0 24px;max-width:68ch}
+.lab h2.section-h{font-family:inherit;line-height:1.3;display:flex;align-items:center;gap:12px;margin:34px 0 14px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--red)}
+.lab h2.section-h:first-child{margin-top:0}
+.lab h2.section-h::after{content:"";flex:1;height:1px;background:var(--line)}
+.lab code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:var(--tint);color:var(--accent);padding:1px 6px;border-radius:4px}
+/* README: concept cards and self-check */
+.lab .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.lab .card{border-radius:16px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--red)}
+.lab .card h3{margin:0 0 6px;font-size:16px}
+.lab .card p{margin:0;font-size:14.5px;color:var(--soft)}
+.lab .quiz{margin:0 0 12px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.lab .quiz .q{font-weight:600;margin-bottom:8px}
+.lab .quiz .a,.lab .puzzle .a{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--ink);font-size:15px}
+.lab .quiz .a.show,.lab .puzzle .a.show{display:block}
+.lab .reveal-btn{font:inherit;font-size:14px;cursor:pointer;color:var(--red);background:var(--redsoft);border:1px solid transparent;border-radius:999px;padding:5px 14px}
+.lab .reveal-btn:hover{border-color:var(--red)}
+.lab .reveal-btn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+/* elements: reference tables */
+.lab .group-title{margin:26px 0 8px;font-family:Cinzel,Georgia,serif;font-size:18px;font-weight:700;color:var(--head)}
+.lab .group-title:first-child{margin-top:0}
+.lab table.ref{display:table;width:100%;border-collapse:collapse;font-size:14.5px;margin-bottom:8px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.lab table.ref th{text-align:left;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);padding:9px 12px;border-bottom:1px solid var(--line)}
+.lab table.ref td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.lab table.ref tr:last-child td{border-bottom:0}
+@media(max-width:760px){.lab table.ref{display:block;overflow-x:auto}} /* narrow screens: the table scrolls sideways */
+.lab table.ref td.name{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--accent);white-space:nowrap}
+/* playground and apply: exercise cards with editor and preview */
+.lab .ex{margin:0 0 24px;padding:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel)}
+.lab .ex-head{padding:16px 20px;border-bottom:1px solid var(--line)}
+.lab .ex-head h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lab .ex-head .goal{margin:2px 0 0;color:var(--soft);font-size:15px}
+.lab .ex-head ol{margin:8px 0 0;padding-left:20px;font-size:15px}
+.lab .ex-head li{margin:2px 0}
+.lab .badge{font-size:12px;padding:2px 10px;background:var(--tint);color:var(--navyink)}
+.lab .badge.adv{background:var(--red);color:#fff}
+.lab .ex-body,.lab .pp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:760px){.lab .ex-body,.lab .pp{grid-template-columns:minmax(0,1fr)}}
+.lab .ex-editor{border-right:1px solid var(--line);background:var(--code)}
+@media(max-width:760px){.lab .ex-editor{border-right:0;border-bottom:1px solid var(--line)}}
+.lab .pane-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.lab .ex-editor .pane-label{background:rgba(255,255,255,.04);color:#a9a9c8;border-color:rgba(255,255,255,.08)}
+.lab .kbd{font-weight:400;text-transform:none;letter-spacing:0}
+.lab textarea.code{display:block;width:100%;min-height:0;margin:0;border:0;border-radius:0;background:var(--code);color:var(--code-ink);font-size:13.5px;padding:14px;resize:vertical;line-height:1.55}
+.lab textarea.code:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.lab iframe.preview{display:block;width:100%;height:100%;min-height:220px;border:0;border-radius:0;background:#fff}
+.lab .ex-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px;border-top:1px solid var(--line)}
+.lab .ex-foot .btn{min-height:38px;padding:6px 14px;font-size:14px}
+.lab .btn.primary{background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 60%),var(--red);border-color:var(--red);color:#fff}
+.lab .ex-foot .done{margin-left:auto}
+.lab .results{list-style:none;margin:0;padding:0 20px 12px}
+.lab .results li{padding:4px 10px;border-radius:8px;margin:3px 0;font-size:14.5px}
+.lab .results .ok{background:var(--okbg);color:var(--ok)}.lab .results .no{background:var(--nobg);color:var(--no)}
+.lab .results .win{background:var(--ok);color:var(--bg);font-weight:600}
+.lab .solution,.lab .treeout{display:none;padding:16px 20px;border-top:1px dashed var(--line);background:var(--tint)}
+.lab .solution.show,.lab .treeout.show{display:block}
+.lab .solution pre,.lab .puzzle pre{margin:0 0 10px;background:var(--code);color:var(--code-ink);border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.55}
+.lab .solution .why{color:var(--ink);font-size:15px}
+.lab .pp .treebox{border:0;border-radius:0;max-height:420px}
+.lab .puzzle{margin:0 0 14px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.lab iframe.taskframe{border:0!important;border-radius:0;min-height:0}
+
+/* ============ Post-class labs: side panes (lab-rails.js) ============
+   The same panes as the workbook pages: the lab path on the left, reminders and outcomes on the right. */
+@media(min-width:1240px){
+ .lab-grid{max-width:1680px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,1fr) 270px;gap:clamp(18px,2vw,32px);align-items:start;padding:clamp(20px,3vw,36px) clamp(16px,2vw,32px) 0}
+ .lab-grid>.lab{max-width:none;margin:0;padding:0}
+ .lab-grid>.wb-rail{margin-top:0}}
+.lr-ext{display:inline;color:var(--soft);font-weight:400}
+.lr-nav li.lr-on>a{background:var(--tint)}
+.lr-nav li.lr-on>a .wb-t{color:var(--head);font-weight:600}
+.lr-nav li.lr-on:not(.is-done)>a .wb-dot{border-color:var(--red);color:var(--red)}
+.lr-nav li.lr-on>a em{color:var(--accent)}
+.wb-nav ol.lr-sub{gap:0;margin:2px 0 6px}
+.wb-nav ol.lr-sub::before{display:none}
+.lr-sub a{padding:4px 6px}
+.lr-sub .wb-dot{width:10px;height:10px;margin:3px 0 0 9px;font-size:8px}
+.lr-sub .wb-t{font-size:12.5px}

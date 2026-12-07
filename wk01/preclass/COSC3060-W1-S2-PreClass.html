@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 1 Session 2 · Pre-class</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../workbook.css">
+<script src="../../workbook.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const c=s=>'<code>'+esc(s)+'</code>';
+const H={
+  q:(d,s)=>d.querySelector(s),
+  all:(d,s)=>[...d.querySelectorAll(s)],
+  txt:el=>el?el.textContent.trim():'',
+  headingsInOrder(d){let prev=0;for(const h of d.querySelectorAll('h1,h2,h3,h4,h5,h6')){const l=+h.tagName[1];if(prev&&l>prev+1)return false;prev=l}return prev>0},
+  controls:d=>[...d.querySelectorAll('input:not([type=submit]):not([type=hidden]):not([type=button]):not([type=reset]),select,textarea')],
+  labelled(d,el){if(el.id&&d.querySelector('label[for="'+el.id.replace(/"/g,'')+'"]'))return true;return !!el.closest('label')},
+  sig(el){return el.tagName.toLowerCase()+(el.children.length?'('+[...el.children].map(H.sig).join(',')+')':'')},
+  treeHTML(node,showText){
+    if(node.nodeType===3){const t=node.textContent.trim();return showText&&t?`<li><span class="tx">"${esc(t.length>28?t.slice(0,28)+'…':t)}"</span></li>`:''}
+    if(node.nodeType!==1)return'';
+    let at='';if(node.id)at+=' #'+node.id;if(node.classList&&node.classList.length)at+=' .'+[...node.classList].join('.');
+    for(const a of ['type','name','href','for','method']){if(node.hasAttribute&&node.hasAttribute(a))at+=` ${a}="${node.getAttribute(a)}"`}
+    const kids=[...node.childNodes].map(n=>H.treeHTML(n,showText)).join('');
+    return `<li><span class="tg">${esc(node.tagName.toLowerCase())}</span><span class="at">${esc(at)}</span>${kids?'<ul>'+kids+'</ul>':''}</li>`;
+  }
+};
+
+const MDN='https://developer.mozilla.org/en-US/docs/';
+const EL=MDN+'Web/HTML/Reference/Elements';
+const JOIN=`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Join the RMIT Store mailing list</title>
+  <style>
+    body{font-family:sans-serif;background:#f7f7f9;color:#1b1b3a;padding:16px}
+    h1{color:#000054}
+    form{max-width:380px;background:#fff;padding:16px 18px;border-radius:10px;border:1px solid #e4e3e8}
+    label{display:block;margin-top:10px}
+    input,select{width:100%;padding:7px;margin-top:4px;box-sizing:border-box}
+    fieldset{margin-top:14px;border:1px solid #e4e3e8;border-radius:8px}
+    fieldset label{display:inline;margin-right:12px}
+    fieldset input{width:auto}
+    button{margin-top:14px;background:#e60028;color:#fff;border:0;padding:9px 18px;border-radius:20px}
+  </style>
+</head>
+<body>
+  <h1>Join the RMIT Store mailing list</h1>
+  <form action="/subscribe" method="get">
+    <label for="name">Full name</label>
+    <input id="name" name="name" required>
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required>
+    <label for="category">Favourite category</label>
+    <select id="category" name="category">
+      <option>Clothing</option>
+      <option>Stationery</option>
+      <option>Gifts</option>
+    </select>
+    <fieldset>
+      <legend>Your campus</legend>
+      <label><input type="radio" name="campus" value="city"> City</label>
+      <label><input type="radio" name="campus" value="bundoora"> Bundoora</label>
+      <label><input type="radio" name="campus" value="brunswick"> Brunswick</label>
+    </fieldset>
+    <button type="submit">Sign up</button>
+  </form>
+</body>
+</html>`;
+const tree=(code,root,showText)=>{const d=new DOMParser().parseFromString(code,'text/html');const r=root==='body'?d.body:d.documentElement;return '<ul class="tree">'+H.treeHTML(r,showText)+'</ul>'};
+
+const PAGE={
+ key:'cosc3060-w1s2-',
+ kicker:'COSC3060 Web Programming Studio · Week 1 · Session 2 · Pre-class',
+ title:'Model a page and collect input',
+ intro:'In Session 1 you structured pages. Now you will see how the browser turns your HTML into a tree, the DOM, and how forms collect input from visitors and send it to a server. In class we will brief these ideas, then build forms together.',
+ outcomes:['Draw the DOM tree of a short HTML page, and write HTML from a tree','Use the words parent, child and sibling to describe elements','Explain how a form sends data with <code>action</code>, <code>method</code> and <code>name</code>','Choose the right input type for each kind of data','Label every form control and group related ones with <code>fieldset</code> and <code>legend</code>','Use <code>required</code>, <code>min</code>, <code>max</code> and <code>minlength</code> to check input in the browser'],
+ footer:'Main reference for this week: <a href="'+EL+'" target="_blank" rel="noopener">MDN HTML elements reference</a>, especially the <a href="'+EL+'#forms" target="_blank" rel="noopener">forms elements</a>. The RMIT Student Life Store pages in this workbook are simplified teaching examples inspired by store.rmit.edu.au; the products, prices and details are made up.',
+ sections:[
+ {id:'preview',refs:{"cats":["forms"],"els":["form","label","input","select","fieldset","button"]},lo:[0, 2],remind:'Try the form empty, then filled in. Compare the form with its tree: each element on the left is a branch on the right.',short:'Preview',title:'Here is what you will build',mins:5,blocks:[
+  {type:'text',html:'<p>This is the sign-up form for the RMIT Student Life Store mailing list. Next to it is its <b>DOM tree</b>: how the browser sees the same page. Neither may make full sense yet. By the end of Session 2 and your practice, you will build the form and draw its tree yourself.</p><p>Try submitting the form empty, then fill it in and submit again. Look at what appears under the button.</p>'},
+  {type:'sim',name:'previewTree'},
+  {type:'note',key:'q2',label:'Your question for class',prompt:'Write one thing about this form or its tree you\'d like to understand better. We start the session with your questions.',ph:'For example: Why does the browser stop me when the email is wrong?'}
+ ]},
+ {id:'dom',refs:{"cats":["main_root","text_content"],"els":["html","body","ul","li","nav","a"]},lo:[0, 1],remind:'The DOM is the browser\'s <b>tree</b> of your page. Inside = child, outside = parent, same parent = siblings. Text becomes a text node.',short:'The DOM',title:'The browser turns your HTML into a tree',mins:18,goal:'Document Object Model',blocks:[
+  {type:'text',html:'<p>When the browser reads your HTML, it builds a model of the page in memory called the <b>Document Object Model</b>, or <b>DOM</b>. The DOM is a <b>tree</b>:</p><ul><li>The <b>root</b> is the <code>html</code> element.</li><li>An element inside another is its <b>child</b>; the outer one is its <b>parent</b>.</li><li>Elements with the same parent are <b>siblings</b>.</li><li>Text inside an element becomes a <b>text node</b>, a leaf of the tree.</li></ul><p>Why does it matter? CSS uses the tree to decide what to style, and JavaScript uses it to read and change the page. You met this in Session 1, when JavaScript found the button with <code>getElementById</code>.</p>'},
+  {type:'read',mins:6,items:[{t:'Introduction to the DOM',u:MDN+'Web/API/Document_Object_Model/Introduction',note:'read "What is the DOM?" and look at the example tree; skip the JavaScript details for now'}]},
+  {type:'sim',name:'liveTree'},
+  {type:'quiz',qs:[
+   {q:'Look at this code. What is the relationship between the two '+c('<li>')+' elements?',code:'<ul>\n  <li>Classic hoodie</li>\n  <li>RMIT tee</li>\n</ul>',o:['Parent and child','Siblings','They are not related'],a:1,why:'They share the same parent, the '+c('<ul>')+', so they are siblings.'},
+   {q:'In '+c('<nav><a href="/">Home</a></nav>')+', what is the parent of the link?',o:[c('<html>'),c('<nav>'),'The text "Home"'],a:1,why:'The '+c('<a>')+' sits directly inside '+c('<nav>')+', so '+c('<nav>')+' is its parent. "Home" is the link\'s child, a text node.'}
+  ]}
+ ]},
+ {id:'both',refs:{"cats":["content_sectioning"],"els":["header","nav","main","h1-h6","p","a"]},lo:[0, 1],remind:'Elements that close before the next one opens are <b>siblings</b>. Elements opened inside another are its <b>children</b>.',support:[{t:'Introduction to the DOM',u:MDN+'Web/API/Document_Object_Model/Introduction',note:'look at the example tree again'}],short:'Tree both ways',title:'Read a tree, write a tree',mins:10,goal:'from HTML to tree and back',blocks:[
+  {type:'quiz',title:'Predict the tree',qs:[
+   {q:'Which tree matches this HTML?',code:'<main>\n  <h2>Clothing</h2>\n  <ul>\n    <li>Hoodies</li>\n  </ul>\n</main>',o:['main → h2 → ul → li (each one inside the one before)','main has two children: h2 and ul. ul has one child: li','main has three children: h2, ul and li'],a:1,why:c('<h2>')+' closes before '+c('<ul>')+' opens, so they are siblings under '+c('<main>')+'. The '+c('<li>')+' is inside the '+c('<ul>')+'.'}
+  ]},
+  {type:'sim',name:'targetTree'},
+  {type:'editor',title:'write HTML for this tree',task:'<p>Write the HTML (just the content of the body) that produces exactly the tree shown above. Put any text you like inside the elements.</p>',start:'',h:220,
+   hint:'There are three siblings in the body: <code>header</code>, <code>nav</code> and <code>main</code>. The nav has two <code>a</code> children.',
+   solution:'<header>\n  <h1>RMIT Student Life Store</h1>\n</header>\n<nav>\n  <a href="clothing.html">Clothing</a>\n  <a href="gifts.html">Gifts</a>\n</nav>\n<main>\n  <p>Wear it. Use it. Rep it.</p>\n</main>',
+   rules:[{t:'The body has exactly three children: header, nav, main',f:d=>[...d.body.children].map(e=>e.tagName.toLowerCase()).join(',')==='header,nav,main'},{t:'header contains one h1',f:d=>H.sig(d.body.children[0])==='header(h1)'},{t:'nav contains two links',f:d=>H.sig(d.body.children[1])==='nav(a,a)'},{t:'main contains one p',f:d=>H.sig(d.body.children[2])==='main(p)'}],
+   win:'Your tree matches exactly.'}
+ ]},
+ {id:'forms',refs:{"cats":["forms"],"els":["form","input","button"],"deep":[["form","attributes","action and method"]]},lo:[2],remind:'<code>action</code> is where, <code>method</code> is how, <code>name</code> is what each value is called. No <code>name</code>, not sent.',support:[{t:'Sending form data',u:MDN+'Learn_web_development/Extensions/Forms/Sending_and_retrieving_form_data',note:'optional, a deeper look at GET and POST'}],short:'Forms send data',title:'How a form sends data to a server',mins:15,goal:'form, action, method, name',blocks:[
+  {type:'text',html:'<p>A <b>form</b> collects input and sends it to a server, the same client–server conversation you met in Session 1. Three attributes decide what gets sent and where:</p><ul><li><code>action</code> on the form: the address that receives the data, such as <code>/subscribe</code>.</li><li><code>method</code> on the form: <code>get</code> puts the data in the URL; <code>post</code> sends it in the body of the request, out of sight.</li><li><code>name</code> on each control: the label the value is sent under. <b>A control without a name is not sent at all.</b></li></ul>'},
+  {type:'read',mins:5,items:[{t:'Forms and buttons in HTML',u:MDN+'Learn_web_development/Core/Structuring_content/HTML_forms',note:'read the parts on the form element, labels, and the button element'}]},
+  {type:'sim',name:'submit'},
+  {type:'quiz',qs:[
+   {q:'You fill in a field that has no '+c('name')+' attribute and submit. What happens to its value?',o:['It is sent with the name "unknown"','It is not sent','The form refuses to submit'],a:1,why:'Only controls with a '+c('name')+' are sent. You saw this with the Nickname field.'},
+   {q:'With '+c('method="get"')+', where does the data go?',o:['In the URL, after a ?','In a hidden body','Into a cookie'],a:0,why:'GET adds the data to the URL as a query string. Use POST for passwords and anything private.'}
+  ]}
+ ]},
+ {id:'types',refs:{"cats":["forms"],"els":["input","select","option","textarea"],"deep":[["input","input_types","the table of every input type"],["input","attributes","min, max and the other attributes"]]},lo:[3],remind:'Pick the <code>type</code> for the data: <code>email</code>, <code>tel</code>, <code>number</code>, <code>date</code>. Phones show the right keyboard and the browser can check it.',short:'Input types',title:'The right input for each kind of data',mins:12,goal:'type attribute',blocks:[
+  {type:'text',html:'<p>The <code>type</code> attribute of <code>&lt;input&gt;</code> changes how the field behaves. On a phone, <code>email</code> shows the @ key, <code>tel</code> shows a number pad and <code>date</code> opens a calendar. The browser can also check the value for you. Try every field in the example, including typing a wrong email and pressing Send.</p>'},
+  {type:'example',title:'a gallery of input types',h:470,code:`<form>
+  <p><label>Name <input type="text" name="name"></label></p>
+  <p><label>Email <input type="email" name="email"></label></p>
+  <p><label>Phone <input type="tel" name="phone"></label></p>
+  <p><label>Quantity <input type="number" name="qty" min="1" max="10"></label></p>
+  <p><label>Collection date <input type="date" name="date"></label></p>
+  <p><label>Collection time <input type="time" name="time"></label></p>
+  <p><label>Fit, relaxed to slim <input type="range" name="fit" min="0" max="100"></label></p>
+  <p><label><input type="checkbox" name="giftwrap"> Gift wrap</label></p>
+  <p><label>Size
+    <select name="size">
+      <option>Small</option>
+      <option>Medium</option>
+      <option>Large</option>
+    </select></label></p>
+  <p><label>Notes <textarea name="notes"></textarea></label></p>
+  <button type="submit">Send</button>
+</form>`},
+  {type:'read',mins:3,items:[{t:'The input element and its types',u:EL+'/input',note:'scroll to the table of input types; you don\'t need to learn them all'}]},
+  {type:'editor',kind:'repeat',title:'a labelled email field',task:'<p>Type this pair. The <code>for</code> of the label must match the <code>id</code> of the input.</p>',target:'<label for="email">Email</label>\n<input type="email" id="email" name="email">',h:120,
+   rules:[{t:'There is a label for="email"',f:d=>H.q(d,'label[for="email"]')},{t:'The input has type="email"',f:d=>H.q(d,'input[type="email"]')},{t:'The input id is "email"',f:d=>H.q(d,'input#email')},{t:'The input has name="email"',f:d=>H.q(d,'input[name="email"]')}]},
+  {type:'editor',title:'click and collect order',task:'<p>Inside the form, add three labelled fields, each with a <code>name</code>: the <b>quantity</b> (1 to 10 only), a <b>collection date</b>, and a <b>phone number</b>.</p>',start:'<form action="/order" method="post">\n\n  <button type="submit">Order</button>\n</form>',h:240,
+   hint:'Use <code>type="number" min="1" max="10"</code>, <code>type="date"</code> and <code>type="tel"</code>. Give each input an <code>id</code> and a matching <code>&lt;label for="…"&gt;</code>.',
+   solution:'<form action="/order" method="post">\n  <label for="qty">Quantity</label>\n  <input type="number" id="qty" name="qty" min="1" max="10">\n  <label for="day">Collection date</label>\n  <input type="date" id="day" name="day">\n  <label for="phone">Phone</label>\n  <input type="tel" id="phone" name="phone">\n  <button type="submit">Order</button>\n</form>',
+   rules:[{t:'A number field limited to 1–10',f:d=>H.q(d,'form input[type="number"][min="1"][max="10"]')},{t:'A date field',f:d=>H.q(d,'form input[type="date"]')},{t:'A phone field',f:d=>H.q(d,'form input[type="tel"]')},{t:'Every field has a name',f:d=>H.controls(d).length>=3&&H.controls(d).every(e=>e.getAttribute('name'))},{t:'Every field has a label',f:d=>H.controls(d).every(e=>H.labelled(d,e))}]}
+ ]},
+ {id:'labels',refs:{"cats":["forms"],"els":["label","fieldset","legend","input"],"deep":[["label","accessibility","labels for screen readers"],["input","accessibility","accessible inputs"]]},lo:[4],remind:'Every control needs a label: <code>for</code> matches <code>id</code>, or wrap the input. Radios that share a <code>name</code> are one group, inside a <code>fieldset</code> with a <code>legend</code>.',support:[{t:'The label element',u:EL+'/label',note:'the accessibility section is worth reading'},{t:'The fieldset element',u:EL+'/fieldset'}],short:'Labels and groups',title:'Label every control, group related ones',mins:15,goal:'label, fieldset, legend, radio',blocks:[
+  {type:'text',html:'<p>A <b>label</b> tells everyone what a control is for. Screen readers read it aloud, and clicking it moves the focus to its field, which gives a bigger target on a phone. Connect them in either way:</p><ul><li><code>&lt;label for="name"&gt;</code> with an input whose <code>id="name"</code>, or</li><li>wrap the input inside the label: <code>&lt;label&gt;Name &lt;input name="name"&gt;&lt;/label&gt;</code>.</li></ul><p>Related controls belong together in a <code>fieldset</code> with a <code>legend</code> as its caption. <b>Radio buttons</b> that share the same <code>name</code> form one group, so only one can be chosen.</p>'},
+  {type:'example',title:'click the words, not the boxes',h:230,code:`<p>Without a label (click "Gift wrap"):</p>
+Gift wrap <input type="checkbox" name="wrap1">
+
+<p>With a label (click "Gift wrap"):</p>
+<label>
+  <input type="checkbox" name="wrap2"> Gift wrap
+</label>
+
+<fieldset>
+  <legend>Colour</legend>
+  <label><input type="radio" name="colour" value="navy"> Navy</label>
+  <label><input type="radio" name="colour" value="white"> White</label>
+</fieldset>`,note:'Clicking a label ticks its checkbox; clicking plain text does nothing. In the fieldset, choosing White un-chooses Navy because both radios share <code>name="colour"</code>.'},
+  {type:'editor',kind:'repeat',title:'a radio group',task:'<p>Type this hoodie-size group.</p>',h:200,target:`<fieldset>
+  <legend>Hoodie size</legend>
+  <label><input type="radio" name="size" value="S"> Small</label>
+  <label><input type="radio" name="size" value="M"> Medium</label>
+  <label><input type="radio" name="size" value="L"> Large</label>
+</fieldset>`,
+   rules:[{t:'A fieldset with a legend',f:d=>H.q(d,'fieldset > legend')},{t:'Three radio buttons',f:d=>H.all(d,'input[type="radio"]').length===3},{t:'All radios share name="size"',f:d=>H.all(d,'input[type="radio"]').every(r=>r.getAttribute('name')==='size')},{t:'Each radio has a value',f:d=>H.all(d,'input[type="radio"]').every(r=>r.getAttribute('value'))},{t:'Each radio is inside a label',f:d=>H.all(d,'input[type="radio"]').every(r=>r.closest('label'))}]},
+  {type:'editor',title:'fix the contact form',task:'<p>This contact form works, but none of its fields has a label. Add a proper label to each of the three fields. Keep the visible words.</p>',h:200,
+   start:`<form action="/contact" method="post">
+  Name <input type="text" id="name" name="name">
+  Email <input type="email" id="email" name="email">
+  Message <textarea id="msg" name="message"></textarea>
+  <button type="submit">Send</button>
+</form>`,
+   hint:'The fields already have ids. Wrap each word in <code>&lt;label for="…"&gt;</code> with the matching id. The textarea\'s id is <code>msg</code>.',
+   solution:`<form action="/contact" method="post">
+  <label for="name">Name</label>
+  <input type="text" id="name" name="name">
+  <label for="email">Email</label>
+  <input type="email" id="email" name="email">
+  <label for="msg">Message</label>
+  <textarea id="msg" name="message"></textarea>
+  <button type="submit">Send</button>
+</form>`,
+   rules:[{t:'The name field has a label',f:d=>H.q(d,'#name')&&H.labelled(d,H.q(d,'#name'))},{t:'The email field has a label',f:d=>H.q(d,'#email')&&H.labelled(d,H.q(d,'#email'))},{t:'The message field has a label',f:d=>H.q(d,'textarea')&&H.labelled(d,H.q(d,'textarea'))},{t:'There are three labels with text',f:d=>H.all(d,'label').filter(l=>H.txt(l)).length>=3}]}
+ ]},
+ {id:'valid',refs:{"cats":["forms"],"els":["input"],"deep":[["input","attributes","required, min, max, minlength"]]},lo:[5],remind:'<code>required</code>, <code>min</code>, <code>max</code>, <code>minlength</code> check input in the browser. The server must still check again.',support:[{t:'Client-side form validation',u:MDN+'Learn_web_development/Extensions/Forms/Form_validation',note:'read the built-in validation section'}],short:'Validation',title:'Let the browser check the input',mins:8,goal:'required, min, max, minlength',blocks:[
+  {type:'text',html:'<p>A few attributes make the browser check input <b>before</b> anything is sent:</p><ul><li><code>required</code>: the field can\'t be empty.</li><li><code>min</code> and <code>max</code>: limits for numbers and dates.</li><li><code>minlength</code> and <code>maxlength</code>: limits on the number of characters.</li><li><code>type="email"</code> and <code>type="url"</code> check the format.</li></ul><p>This is a convenience for visitors. A server must still check everything again, because anyone can change HTML in their browser.</p>'},
+  {type:'editor',title:'a safer sign-up form',task:'<p>Add validation: the username is <b>required</b> with <b>at least 3 characters</b>; the password field must hide what is typed, be <b>required</b>, with <b>at least 8 characters</b>; the age must be <b>16 or over</b>. Then try submitting bad values in the preview.</p>',h:250,
+   start:`<form action="/signup" method="post">
+  <label for="user">Username</label>
+  <input id="user" name="user">
+  <label for="pw">Password</label>
+  <input id="pw" name="pw">
+  <label for="age">Age</label>
+  <input type="number" id="age" name="age">
+  <button type="submit">Sign up</button>
+</form>`,
+   hint:'Add <code>required minlength="3"</code> to the username; <code>type="password" required minlength="8"</code> to the password; <code>min="16"</code> to the age.',
+   solution:`<form action="/signup" method="post">
+  <label for="user">Username</label>
+  <input id="user" name="user" required minlength="3">
+  <label for="pw">Password</label>
+  <input type="password" id="pw" name="pw" required minlength="8">
+  <label for="age">Age</label>
+  <input type="number" id="age" name="age" min="16">
+  <button type="submit">Sign up</button>
+</form>`,
+   rules:[{t:'Username is required',f:d=>H.q(d,'#user[required]')},{t:'Username needs at least 3 characters',f:d=>H.q(d,'#user[minlength="3"]')},{t:'Password field hides the text',f:d=>H.q(d,'#pw[type="password"]')},{t:'Password is required with at least 8 characters',f:d=>H.q(d,'#pw[required][minlength="8"]')},{t:'Age must be 16 or over',f:d=>H.q(d,'#age[min="16"]')}]}
+ ]},
+ {id:'quiz',refs:{"cats":["forms","main_root"]},lo:[0, 1, 2, 3, 4, 5],remind:'Answer from memory first, then check. A wrong first answer shows you what to revisit.',short:'Quiz',title:'Check what you remember',mins:12,blocks:[
+  {type:'text',html:'<p>Try MDN\'s forms skill test first, then the quiz below.</p>'},
+  {type:'read',mins:5,items:[{t:'Test your skills: Forms and buttons',u:MDN+'Learn_web_development/Core/Structuring_content/Test_your_skills/Forms_and_buttons'}]},
+  {type:'quiz',title:'Session 2 quiz',qs:[
+   {q:'What is the DOM?',o:['A file the server sends with the HTML','The browser\'s tree model of the page, which CSS and JavaScript work with','A list of all the links on a page'],a:1,why:'The browser builds the DOM from your HTML. CSS and JavaScript use it, not the raw text.'},
+   {q:'What is the root of every HTML page\'s DOM tree?',o:[c('<body>'),c('<head>'),c('<html>')],a:2,why:c('<html>')+' contains everything; '+c('<head>')+' and '+c('<body>')+' are its two children.'},
+   {q:'Which attribute decides what a value is called when the form is sent?',o:[c('id'),c('name'),c('for')],a:1,why:c('name')+' is the key sent to the server. '+c('id')+' is for the page itself, for example to connect a label.'},
+   {q:'Clicking a label moves the focus to its input when…',o:['the label\'s '+c('for')+' matches the input\'s '+c('id'),'the label\'s '+c('for')+' matches the input\'s '+c('name'),'the label is anywhere near the input'],a:0,why:c('for')+' points to an '+c('id')+'. Wrapping the input inside the label also works.'},
+   {q:'Which is the best input for a customer\'s email?',o:[c('<input type="text">'),c('<input type="email">'),c('<textarea>')],a:1,why:c('type="email"')+' checks the format and shows a keyboard with the @ key on phones.'},
+   {q:'How do you make three radio buttons work as one group?',o:['Give them the same '+c('id'),'Give them the same '+c('name'),'Put them in the same paragraph'],a:1,why:'Radios with the same '+c('name')+' form one group, so only one can be chosen. Each id must stay unique.'},
+   {q:'What do '+c('<fieldset>')+' and '+c('<legend>')+' do?',o:['Group related controls under a caption','Send the form','Hide fields until needed'],a:0,why:'They group related controls, and screen readers announce the legend with each control inside.'},
+   {q:'Why must the server check the data again, even with '+c('required')+'?',o:['Browsers ignore required','Anyone can change or skip the HTML, so browser checks can be bypassed','The server can\'t read form data otherwise'],a:1,why:'Browser validation helps honest visitors. Security has to happen on the server.'}
+  ]}
+ ]},
+ {id:'challenge',refs:{"cats":["forms"],"els":["form","input","fieldset","legend","label","textarea","button"],"deep":[["input","input_types","date, email and radio"]]},lo:[2, 3, 4, 5],remind:'Go through the spec one bullet at a time and press Check often. Every control needs a <code>name</code> and a label.',support:[{t:'The input element',u:EL+'/input',note:'for the input types you need'}],short:'Challenge',title:'Challenge: the RMIT Store feedback form',mins:15,goal:'put it all together',blocks:[
+  {type:'text',html:'<p>Build a complete feedback form from this specification. There is no starter code. Check as you go; the checker lists what is still missing.</p><ul><li>The form sends its data with <b>POST</b> to <code>/feedback</code>.</li><li><b>Name</b>, required.</li><li><b>Email</b>, required, checked as an email.</li><li><b>Date of purchase</b>.</li><li>A <b>rating from 1 to 5</b> as a group of five radio buttons with the caption "Your rating".</li><li>A <b>comments</b> box for longer text.</li><li>A checkbox: <b>"Send me the monthly newsletter"</b>.</li><li>A <b>submit button</b>.</li><li>Every control has a <code>name</code> and a label.</li></ul>'},
+  {type:'editor',kind:'challenge',title:'feedback form',start:'',h:360,
+   hint:'Start with <code>&lt;form action="/feedback" method="post"&gt;</code>. Put the five radios in a <code>fieldset</code> whose <code>legend</code> says "Your rating", all with <code>name="rating"</code>.',
+   solution:`<form action="/feedback" method="post">
+  <label for="name">Name</label>
+  <input type="text" id="name" name="name" required>
+
+  <label for="email">Email</label>
+  <input type="email" id="email" name="email" required>
+
+  <label for="bought">Date of purchase</label>
+  <input type="date" id="bought" name="bought">
+
+  <fieldset>
+    <legend>Your rating</legend>
+    <label><input type="radio" name="rating" value="1"> 1</label>
+    <label><input type="radio" name="rating" value="2"> 2</label>
+    <label><input type="radio" name="rating" value="3"> 3</label>
+    <label><input type="radio" name="rating" value="4"> 4</label>
+    <label><input type="radio" name="rating" value="5"> 5</label>
+  </fieldset>
+
+  <label for="comments">Comments</label>
+  <textarea id="comments" name="comments"></textarea>
+
+  <label>
+    <input type="checkbox" name="newsletter"> Send me the monthly newsletter
+  </label>
+
+  <button type="submit">Send feedback</button>
+</form>`,
+   rules:[{t:'Form sends with POST to /feedback',f:d=>{const f=H.q(d,'form');return f&&/^post$/i.test(f.getAttribute('method')||'')&&f.getAttribute('action')==='/feedback'}},{t:'A required name field',f:d=>H.all(d,'input[required]').some(i=>!i.type||i.type==='text')},{t:'A required email field',f:d=>H.q(d,'input[type="email"][required]')},{t:'A date field',f:d=>H.q(d,'input[type="date"]')},{t:'Five radio buttons in one group',f:d=>{const r=H.all(d,'input[type="radio"]');return r.length===5&&new Set(r.map(x=>x.getAttribute('name'))).size===1&&r[0].getAttribute('name')}},{t:'The radios are in a fieldset with the legend "Your rating"',f:d=>{const f=H.q(d,'input[type="radio"]')?.closest('fieldset');return f&&/your rating/i.test(H.txt(f.querySelector('legend')))}},{t:'A textarea for comments',f:d=>H.q(d,'textarea')},{t:'A newsletter checkbox',f:d=>H.q(d,'input[type="checkbox"]')},{t:'A submit button',f:d=>H.q(d,'button:not([type]),button[type="submit"],input[type="submit"]')},{t:'Every control has a name',f:d=>H.controls(d).length>0&&H.controls(d).every(e=>e.getAttribute('name'))},{t:'Every control has a label',f:d=>H.controls(d).length>0&&H.controls(d).every(e=>H.labelled(d,e))}],
+   win:'Complete. That is a real, accessible form.'}
+ ]},
+ {id:'wrap',refs:{"cats":["forms"]},lo:[0, 1, 2, 3, 4, 5],remind:'Anything you can\'t tick yet goes into your question for class in Part 1.',short:'Ready?',title:'Ready for class',mins:2,blocks:[
+  {type:'selfcheck',items:['explain what the DOM is and why CSS and JavaScript need it','draw the tree of a short page and use the words parent, child and sibling','explain what action, method and name do when a form is sent','choose suitable input types for email, phone, numbers and dates','connect labels to controls and group radios with fieldset and legend','add required, min, max and minlength, and explain why the server checks again']},
+  {type:'text',html:'<p>Anything you couldn\'t tick? Add it to your question in Part 1. In class we will brief the ideas, then build a checkout form for the store together.</p>'}
+ ]}
+ ],
+ sims:{
+  previewTree(b,x){const id=x.id();x.mounts.push(()=>x.setFrame(document.getElementById(id),JOIN));
+   return `<div class="sim"><div class="wire2"><div><div class="lbl">The page</div><iframe id="${id}" title="Mailing list sign-up form" sandbox="allow-scripts allow-forms" style="min-height:470px"></iframe></div><div><div class="lbl">Its DOM tree (the body only)</div><div class="treebox" style="max-height:470px">${tree(JOIN,'body',false)}</div></div></div></div>`},
+  liveTree(b,x){const id=x.id();const start=`<header>
+  <h1>RMIT Student Life Store</h1>
+</header>
+<main>
+  <h2>New this week</h2>
+  <ul>
+    <li>Classic hoodie</li>
+    <li>Graduation frame</li>
+  </ul>
+</main>`;
+   x.mounts.push(()=>{const r=document.getElementById(id),ta=r.querySelector('textarea'),box=r.querySelector('.treebox'),tx=r.querySelector('#'+id+'t');
+    const draw=()=>{box.innerHTML=tree(ta.value,'html',tx.checked)};let t;ta.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(draw,200)});tx.addEventListener('change',draw);
+    ta.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end')}});draw()});
+   return `<div class="sim" id="${id}"><div class="lbl">Simulation: watch the tree grow as you type</div><div class="prose"><p>Edit the HTML on the left. Add a third list item, add a <code>&lt;footer&gt;</code>, or nest a <code>&lt;strong&gt;</code> inside a list item, and watch the tree change. Notice that the browser adds <code>html</code>, <code>head</code> and <code>body</code> for you even when you leave them out.</p></div>
+   <div class="split"><textarea spellcheck="false" aria-label="HTML to turn into a tree" style="min-height:300px">${esc(start)}</textarea><div class="treebox" style="min-height:300px"></div></div><div class="toggles"><label><input type="checkbox" id="${id}t" checked> Show text nodes</label></div></div>`},
+  targetTree(b,x){const t=`<header><h1>x</h1></header><nav><a>x</a><a>x</a></nav><main><p>x</p></main>`;
+   return `<div class="sim"><div class="lbl">The target tree (the body only)</div><div class="treebox" style="max-width:360px">${tree(t,'body',false)}</div></div>`},
+  submit(b,x){const id=x.id();
+   x.mounts.push(()=>{const r=document.getElementById(id),f=r.querySelector('form'),out=r.querySelector('.sent'),m=r.querySelector('#'+id+'m');
+    const send=e=>{e.preventDefault();if(!f.reportValidity())return;const q=new URLSearchParams(new FormData(f)).toString();const nick=r.querySelector('#'+id+'nick').value.trim();
+     out.textContent=(m.value==='get'?`GET /subscribe?${q} HTTP/1.1\nHost: store.rmit.edu.au`:`POST /subscribe HTTP/1.1\nHost: store.rmit.edu.au\nContent-Type: application/x-www-form-urlencoded\n\n${q}`)+(nick?`\n\n(Your nickname "${nick}" was not sent: that field has no name attribute.)`:'')};
+    f.addEventListener('submit',send);m.addEventListener('change',()=>{f.setAttribute('method',m.value);out.textContent='Method changed. Submit again to see the new request.'})});
+   return `<div class="sim" id="${id}"><div class="lbl">Simulation: submit and see the request</div><div class="prose"><p>Fill in the form and press Sign up. On the right you see the exact request the browser sends. Then switch the method to POST and submit again. Finally, type a nickname and look for it in the request.</p></div>
+   <div class="wire2"><form class="simform" action="/subscribe" method="get" novalidate>
+     <label>Full name <input name="fullname" required></label>
+     <label>Email <input type="email" name="email" required></label>
+     <label>Favourite category <select name="category"><option>Clothing</option><option>Stationery</option><option>Gifts</option></select></label>
+     <fieldset><legend>Your campus</legend><label><input type="radio" name="campus" value="city" checked> City</label><label><input type="radio" name="campus" value="bundoora"> Bundoora</label></fieldset>
+     <label>Nickname (this input has no name) <input id="${id}nick"></label>
+     <button class="btn pri" type="submit">Sign up</button>
+   </form>
+   <div><div class="toggles"><label>Method <select id="${id}m" class="btn" style="min-height:40px"><option value="get">GET</option><option value="post">POST</option></select></label></div><div class="lbl">What the browser sends</div><pre class="sent" aria-live="polite">Submit the form to see the request.</pre></div></div></div>`}
+ }
+};
+
+{
+const P=PAGE;
+const store={get(k,d){try{const v=localStorage.getItem(P.key+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(P.key+k,JSON.stringify(v))}catch(e){}}};
+const parse=code=>new DOMParser().parseFromString(code,'text/html');
+const INJECT=`<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a){e.preventDefault()}});document.addEventListener('submit',function(e){e.preventDefault();var f=e.target,q=new URLSearchParams(new FormData(f)).toString(),m=(f.getAttribute('method')||'get').toUpperCase(),u=f.getAttribute('action')||'(this page)';var d=document.getElementById('__sent');if(!d){d=document.createElement('pre');d.id='__sent';d.style.cssText='background:#fff3c4;color:#3d2c00;padding:8px;font:12px monospace;white-space:pre-wrap;border-radius:6px;margin-top:10px';document.body.appendChild(d)}d.textContent=m==='POST'?'Browser would send:\\nPOST '+u+'\\n\\n'+q:'Browser would send:\\nGET '+u+'?'+q})<\/script>`;
+const wrap=code=>(/<html|<body|<!doctype/i.test(code)?code:'<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:10px;line-height:1.5;color:#1b1b3a}</style></head><body>'+code+'</body></html>')+INJECT;
+const setFrame=(f,code)=>{f.srcdoc=wrap(code)};
+let uid=0;const mounts=[];
+const ctx={esc,c,H,store,parse,setFrame,mounts,id:()=>'k'+(uid++)};
+
+const B={
+ text:b=>`<div class="prose">${b.html}</div>`,
+ tip:b=>`<div class="tip"><b>${b.t||'Tip:'}</b> ${b.html}</div>`,
+ code:b=>`${b.label?`<div class="lbl">${b.label}</div>`:''}<pre class="code"><code>${esc(b.code)}</code></pre>`,
+ read:b=>`<div class="read"><div class="lbl">Read on MDN${b.mins?` · about ${b.mins} min`:''}</div><ul>${b.items.map(i=>`<li><a href="${i.u}" target="_blank" rel="noopener">${esc(i.t)}</a>${i.note?` <span>— ${i.note}</span>`:''}</li>`).join('')}</ul></div>`,
+ example:b=>{const id=ctx.id();mounts.push(()=>setFrame(document.getElementById(id),b.code));
+  return `<div class="ex"><div class="lbl">Example${b.title?': '+b.title:''}</div><div class="split"><pre class="code"><code>${esc(b.code)}</code></pre><iframe id="${id}" title="Example preview" sandbox="allow-scripts allow-forms" style="min-height:${b.h||240}px"></iframe></div>${b.note?`<div class="prose" style="margin-top:8px"><p>${b.note}</p></div>`:''}</div>`},
+ preview:b=>{const id=ctx.id();mounts.push(()=>setFrame(document.getElementById(id),b.code));
+  return `<div class="ex"><div class="lbl">${b.title}</div><iframe id="${id}" title="${esc(b.title)}" sandbox="allow-scripts allow-forms" style="min-height:${b.h||420}px"></iframe></div>`},
+ note:b=>{const id=ctx.id();mounts.push(()=>{const t=document.getElementById(id),btn=document.getElementById(id+'b');t.value=store.get('note'+b.key,'');t.addEventListener('input',()=>store.set('note'+b.key,t.value));btn.addEventListener('click',()=>{try{navigator.clipboard.writeText(t.value).then(()=>{btn.textContent='Copied'},()=>{btn.textContent='Select and copy the text instead'})}catch(e){btn.textContent='Select and copy the text instead'}})});
+  return `<div class="note"><div class="lbl">${b.label||'Your note'}</div><div class="prose"><p>${b.prompt}</p></div><textarea id="${id}" aria-label="${esc(b.label||'Your note')}" placeholder="${esc(b.ph||'')}"></textarea><div class="bar"><button class="btn" id="${id}b" type="button">Copy my note</button></div></div>`},
+ editor:b=>{const id=ctx.id();const kind=b.kind||'exercise';mounts.push(()=>mountEditor(id,b));
+  const sol=b.solution||(kind==='repeat'?b.target:'');
+  return `<div class="ed ${kind}" id="${id}"><div class="edhead"><span class="badge">${{repeat:'Repeat after me',exercise:'Try it',challenge:'Challenge'}[kind]}${b.title?' · '+b.title:''}</span><span class="done" hidden>✓ Done</span></div>
+  <div class="prose">${b.task}</div>
+  ${b.target?`<div class="lbl">Type this yourself (pasting is switched off here)</div><pre class="code"><code>${esc(b.target)}</code></pre><div class="lbl">Your code</div>`:''}
+  <div class="split"><textarea spellcheck="false" autocapitalize="off" aria-label="Code editor" style="min-height:${b.h||240}px">${esc(b.start||'')}</textarea><iframe title="Live preview" sandbox="allow-scripts allow-forms" style="min-height:${b.h||240}px"></iframe></div>
+  <div class="bar"><button class="btn pri" type="button" data-a="check">Check my code</button>${b.hint?'<button class="btn" type="button" data-a="hint">Hint</button>':''}${sol&&kind!=='repeat'?'<button class="btn" type="button" data-a="sol">Show a solution</button>':''}<button class="btn ghost" type="button" data-a="reset">Reset</button></div>
+  <div class="hintbox" hidden>${b.hint||''}</div><ul class="res" aria-live="polite"></ul>
+  ${sol&&kind!=='repeat'?`<pre class="code sol" hidden><code>${esc(sol)}</code></pre>`:''}</div>`},
+ quiz:b=>{const id=ctx.id();mounts.push(()=>mountQuiz(id,b));
+  return `<div class="quiz" id="${id}"><div class="edhead"><span class="badge">${b.title||'Quick check'}</span><span class="score" aria-live="polite"></span></div>${b.qs.map((q,i)=>`<fieldset class="qq"><legend>${i+1}. ${q.q}</legend>${q.code?`<pre class="code"><code>${esc(q.code)}</code></pre>`:''}${q.o.map((o,j)=>`<label class="opt"><input type="radio" name="${id}_${i}" value="${j}"><span>${o}</span></label>`).join('')}<p class="fb" hidden></p></fieldset>`).join('')}</div>`},
+ sim:b=>P.sims[b.name](b,ctx),
+ selfcheck:b=>{const id=ctx.id();mounts.push(()=>{document.querySelectorAll('#'+id+' input').forEach((x,i)=>{x.checked=store.get('sc'+id+i,false);x.addEventListener('change',()=>store.set('sc'+id+i,x.checked))})});
+  return `<div class="selfc" id="${id}"><div class="lbl">Before class, can you…</div>${b.items.map(t=>`<label><input type="checkbox"><span>${t}</span></label>`).join('')}</div>`}
+};
+
+function markDone(r){r.querySelector('.done').hidden=false}
+function mountEditor(id,b){
+ const r=document.getElementById(id),ta=r.querySelector('textarea'),fr=r.querySelector('iframe'),res=r.querySelector('.res');
+ const saved=store.get('ed'+id,null);if(saved!=null)ta.value=saved;
+ let t;const upd=()=>{clearTimeout(t);t=setTimeout(()=>{setFrame(fr,ta.value);store.set('ed'+id,ta.value)},300)};
+ ta.addEventListener('input',upd);
+ ta.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');upd()}});
+ if(b.kind==='repeat'){ta.addEventListener('paste',e=>{e.preventDefault();res.innerHTML='<li class="info">Type it rather than paste. Your fingers learn the syntax.</li>'});ta.addEventListener('drop',e=>e.preventDefault())}
+ setFrame(fr,ta.value);if(store.get('done'+id,false))markDone(r);
+ r.querySelector('.bar').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;const a=btn.dataset.a;
+  if(a==='check'){const d=parse(ta.value);const out=b.rules.map(x=>{let ok=false;try{ok=!!x.f(d,ta.value)}catch(_){}return{ok,t:x.t}});const all=out.every(o=>o.ok);
+   res.innerHTML=out.map(o=>`<li class="${o.ok?'ok':'no'}">${o.ok?'✓':'✗'} ${esc(o.t)}</li>`).join('')+(all?`<li class="win">${esc(b.win||'All checks passed. Nice work!')}</li>`:'');
+   if(all){store.set('done'+id,true);markDone(r)}}
+  if(a==='hint'){const h=r.querySelector('.hintbox');h.hidden=!h.hidden}
+  if(a==='sol'){const s=r.querySelector('.sol');s.hidden=!s.hidden;btn.textContent=s.hidden?'Show a solution':'Hide the solution'}
+  if(a==='reset'){ta.value=b.start||'';setFrame(fr,ta.value);store.set('ed'+id,null);res.innerHTML=''}
+ });
+}
+function mountQuiz(id,b){
+ const r=document.getElementById(id),sc=r.querySelector('.score');const first={};
+ const show=()=>{const n=Object.keys(first).length;const right=Object.values(first).filter(Boolean).length;sc.textContent=n?`${right} of ${b.qs.length} right on the first try`:''};
+ r.querySelectorAll('.qq').forEach((fs,i)=>{const q=b.qs[i],fb=fs.querySelector('.fb');
+  fs.addEventListener('change',e=>{const v=+e.target.value,ok=v===q.a;if(!(i in first))first[i]=ok;
+   fs.querySelectorAll('.opt').forEach((l,j)=>{l.classList.remove('right','wrong');if(j===v)l.classList.add(ok?'right':'wrong')});
+   fb.hidden=false;fb.innerHTML=ok?'<b style="color:var(--ok)">Correct.</b> '+q.why:'<b style="color:var(--no)">Not quite.</b> '+(q.nudge||'Have another look and try again.');show()})});
+}
+
+const total=P.sections.reduce((a,s)=>a+s.mins,0);
+const app=document.getElementById('app');
+app.innerHTML=`<header class="headbar"><div class="hb-in wb-hb">
+<div class="hb-l"><a class="brand" href="../../index.html" title="Back to the course overview"><span class="mark">WPS</span><span class="wb-crumb">${P.kicker.split(' · ').slice(1).join(' · ')}</span><span class="sr">COSC3060 Web Programming Studio, back to the course overview</span></a></div>
+<div class="prog"><ol class="psteps" id="wb-steps" aria-label="Topics on this page and your progress"></ol><span id="wb-now"></span><span class="pt"></span></div></div></header>
+<main id="top"><section class="band top"><div class="wrap"><div class="kick">${P.kicker}</div><h1>${P.title}</h1><p>${P.intro}</p>
+<ul class="goals"><li>About ${total} minutes</li><li>${P.sections.length} short parts</li><li>Work at your own pace; your progress is saved in this browser</li></ul>
+<div class="lbl">By the end of this preparation you can</div><ol class="outcomes">${P.outcomes.map(o=>`<li>${o}</li>`).join('')}</ol></div></section>
+<div class="wb wb-grid"><aside class="wb-rail wb-left" id="wb-left" aria-label="Parts and progress"></aside><div class="wb-main"><nav class="toc" aria-label="Parts">${P.sections.map((s,i)=>`<a href="#${s.id}" data-s="${s.id}">${i+1}. ${s.short||s.title}</a>`).join('')}</nav>
+${P.sections.map((s,i)=>`<section class="sec" id="${s.id}"><div class="sh"><span class="n">${i+1}</span><div><h2>${s.title}</h2><div class="sm">About ${s.mins} min${s.goal?' · '+s.goal:''}</div>${s.lo&&s.lo.length?`<div class="lo-chips" aria-label="Learning outcomes this part builds">${s.lo.map(i=>`<span class="lo-chip" title="${esc(P.outcomes[i].replace(/<[^>]+>/g,''))}">Outcome ${i+1}</span>`).join('')}</div>`:''}</div></div>${s.blocks.map(bl=>B[bl.type](bl)).join('')}<button class="btn secdone" type="button" data-s="${s.id}">Mark this part done</button></section>`).join('')}
+</div><aside class="wb-rail wb-right" id="wb-right" aria-label="Reminders, support reading and learning outcomes"></aside></div></main>
+<footer class="foot"><div class="f-base"><div class="wrap"><span>${P.footer}</span><a href="#top">Back to top ↑</a></div></div></footer>`;
+mounts.forEach(f=>f());
+const prog=()=>{const done=P.sections.filter(s=>store.get('sec'+s.id,false));
+ document.querySelector('.pt').textContent=`${done.length} of ${P.sections.length} parts done`;
+ P.sections.forEach(s=>{const on=store.get('sec'+s.id,false);document.querySelector(`.toc a[data-s="${s.id}"]`).classList.toggle('done',on);const b=document.querySelector(`.secdone[data-s="${s.id}"]`);b.classList.toggle('on',on);b.textContent=on?'✓ Done — click to undo':'Mark this part done'})};
+document.querySelectorAll('.secdone').forEach(b=>b.addEventListener('click',()=>{store.set('sec'+b.dataset.s,!store.get('sec'+b.dataset.s,false));prog()}));
+prog();
+if(window.WB)WB.init(P,store);
+}
+
+</script>
+</body>
+</html>
