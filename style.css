@@ -80,6 +80,13 @@ code,.mono{font-family:"JetBrains Mono",monospace;font-size:14px}
 .landing small{display:block;font-weight:600;color:var(--red);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
 .sesshead small{color:var(--red);font-weight:600;font-size:13.5px}
 .sesshead h3{font-family:Cinzel,Georgia,serif;font-size:22px}
+/* links to a session's built pages, and to the Canvas plan */
+.sess-pages{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sess-pages a,.cta .btn{display:inline-block;padding:5px 12px;border:1px solid var(--red);border-radius:999px;color:var(--red);font-size:13.5px;font-weight:600;text-decoration:none}
+.sess-pages a:hover,.cta .btn:hover{background:var(--red);color:#fff}
+.cta{margin-top:14px}
+.item a{color:inherit;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+.item a:hover{color:var(--red)}
 .kv{margin-top:14px}
 .kv h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
 .kv ul{margin:0;padding-left:18px;font-size:15px}
@@ -195,6 +202,7 @@ footer.foot{margin-top:clamp(28px,4vw,64px);color:#c9c9e0;font-size:14.5px;borde
 .foot li{padding:3px 0}
 .foot a{color:#c9c9e0;text-decoration:none}
 .foot ul a:hover,.f-base a:hover{color:#fff;text-decoration:underline}
+.foot ul+h4{margin-top:18px}
 .f-base{background:var(--navy-dk);padding:14px max(5vw,16px);font-size:13.5px}
 .f-base .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:860px){.f-grid{grid-template-columns:minmax(0,1fr)}}

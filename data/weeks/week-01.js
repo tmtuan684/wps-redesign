@@ -3,6 +3,7 @@
 // and no trailing commas. Loaded with a <script> tag, so the page works when opened straight from disk.
 // Each activity has "stage" (Learn/Rehearse/Apply/Extend) and "bloom": the highest Bloom's level it asks for
 // (remember, understand, apply, analyse, evaluate, create). The session diagram is drawn from "bloom".
+// Optional "pages" on a session and "page" on a Canvas item link to built pages, relative to index.html.
 WPS.add("weeks/week-01", {
   "week": 1,
   "topics": "HTML 1: Structure & Content; Innovation · HTML 2: Document Object Model (DOM), Forms",
@@ -18,6 +19,11 @@ WPS.add("weeks/week-01", {
       "session": 1,
       "capability": "Structure a page",
       "topic": "HTML 1: structure and content",
+      "pages": {
+        "pre": "wk01/preclass/s1.html",
+        "in": "wk01/inclass/s1.html",
+        "post": "wk01/postclass/s1.html"
+      },
       "content": [
         "Client-server architecture",
         "Introduction to web development languages: HTML, CSS and JavaScript",
@@ -98,6 +104,7 @@ WPS.add("weeks/week-01", {
       "canvas": [
         {
           "title": "Pre-class reading: six MDN pages",
+          "page": "wk01/preclass/s1.html",
           "type": "Page"
         },
         {
@@ -114,6 +121,7 @@ WPS.add("weeks/week-01", {
         },
         {
           "title": "Learning lab: structure a page",
+          "page": "wk01/inclass/s1.html",
           "type": "HTML page"
         },
         {
@@ -126,6 +134,7 @@ WPS.add("weeks/week-01", {
         },
         {
           "title": "Post-class: rebuild the home page",
+          "page": "wk01/postclass/s1.html",
           "type": "Checklist + model"
         }
       ]
@@ -134,6 +143,11 @@ WPS.add("weeks/week-01", {
       "session": 2,
       "capability": "Model a page and collect input",
       "topic": "HTML 2: DOM and forms",
+      "pages": {
+        "pre": "wk01/preclass/s2.html",
+        "in": "wk01/inclass/s2.html",
+        "post": "wk01/postclass/s2.html"
+      },
       "content": [
         "Model of a web page: Document Object Model (DOM)",
         "Forms"
@@ -218,6 +232,7 @@ WPS.add("weeks/week-01", {
       "canvas": [
         {
           "title": "Pre-class: Intro to the DOM, Forms and buttons",
+          "page": "wk01/preclass/s2.html",
           "type": "Page"
         },
         {
@@ -226,6 +241,7 @@ WPS.add("weeks/week-01", {
         },
         {
           "title": "Learning lab: DOM trees and forms",
+          "page": "wk01/inclass/s2.html",
           "type": "HTML page"
         },
         {
@@ -238,6 +254,7 @@ WPS.add("weeks/week-01", {
         },
         {
           "title": "Post-class: membership form + DOM tree",
+          "page": "wk01/postclass/s2.html",
           "type": "Forms checklist"
         }
       ]

@@ -97,7 +97,7 @@ const sessionHTML=x=>{
  const acts=activitiesOf(x);
  const byPhase=id=>acts.filter(a=>a.phase===id);
  return `<article class="sess">
- <div class="sesshead"><small>Session ${x.session}</small><h3>${esc(x.capability)}</h3></div>
+ <div class="sesshead"><small>Session ${x.session}</small><h3>${esc(x.capability)}</h3>${x.pages?`<nav class="sess-pages" aria-label="Session ${x.session} pages">${[['pre','Pre-class'],['in','In class'],['post','Post-class']].filter(([k])=>x.pages[k]).map(([k,n])=>`<a href="${esc(x.pages[k])}">${n} →</a>`).join('')}</nav>`:''}</div>
  <div class="sess-main">
   <div class="kv"><h4>Content</h4>${bullets(x.content)}</div>
   <div class="kv"><h4>Students can</h4>${bullets(x.outcomes)}</div>
@@ -156,7 +156,7 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--hb',headbar
 
 // Canvas mock, built from the pilot week's Canvas items
 const pilot=weeks.find(w=>w.week===proposal.canvasPilotWeek)||weeks[0];
-$('mods').innerHTML=pilot.sessions.filter(x=>x.canvas).map(x=>`<div class="mod"><h4>Week ${pilot.week} · Session ${x.session} — ${esc(x.capability)}<small>${esc(x.topic||'')}</small></h4>${x.canvas.map(i=>`<div class="item"><div>${esc(i.title)}</div><div class="tag">${esc(i.type)}</div></div>`).join('')}</div>`).join('');
+$('mods').innerHTML=pilot.sessions.filter(x=>x.canvas).map(x=>`<div class="mod"><h4>Week ${pilot.week} · Session ${x.session} — ${esc(x.capability)}<small>${esc(x.topic||'')}</small></h4>${x.canvas.map(i=>`<div class="item"><div>${i.page?`<a href="${esc(i.page)}">${esc(i.title)}</a>`:esc(i.title)}</div><div class="tag">${esc(i.type)}</div></div>`).join('')}</div>`).join('');
 $('canvas-note').textContent=`Week ${pilot.week} as mapped. Week ${pilot.week} Session 1 (${pilot.sessions[0].capability}) is the pilot I'm building first.`;
 
 // proposal content

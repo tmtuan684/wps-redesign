@@ -73,6 +73,8 @@ The files are loaded with `<script>` tags instead of `fetch()`. Browsers block `
 
 The week then gets a tab, and it turns red and clickable in the head bar timeline. Set `"detail": "full"` to show the before, in-class and after-class breakdown (like Week 1), or `"outline"` for the four-step summary (like Weeks 2–3).
 
+To link a week's built pages from the index, give each session a `pages` object with `pre`, `in` and `post` paths (relative to `index.html`), and give a Canvas item a `page` path. Week 1 shows how. Sessions without `pages` show no links. The footer links to the Week 1 pages are written directly in `index.html`.
+
 ### Activities and Bloom's levels
 
 Each activity has two tags:
